@@ -1,0 +1,5 @@
+band,links,n,spearman,pearson,spearman_lo,spearman_hi,share_ends_differ,D_short_median,D_long_median,diameters
+28 GHz,length-test links,113,0.5926,0.6308,0.49,0.6746,0.1062,0.3,0.3,0.3 m: 95; 0.45 m: 12; 0.6 m: 6
+28 GHz,all release links of the band,172,0.6258,0.7029,,,,,,
+38 GHz,length-test links,74,0.3767,0.3985,0.2093,0.5078,0.0946,0.3,0.3,0.2 m: 2; 0.25 m: 3; 0.3 m: 65; 0.45 m: 4
+38 GHz,all release links of the band,125,0.527,0.6399,,,,,,

@@ -3113,3 +3113,24 @@ explained".
 and the median fake P per m, with distinct markers and line styles); `reports/ps_shape.md`; terminal log
 `reports/ps_shape_terminal.log`. Expected run time: about 20–40 min (120 fake length tests, then the subset with its
 bootstrap).
+
+### Result of the path-law shape check (run 2026-11-25 17:16-17:20, exit 0; report `reports/ps_shape.md`, log `reports/ps_shape_terminal.log`)
+
+- **1. Fake storms (straight-line P, 20 replicates).** Every cell 0.1–5 mm/h was judged at every setting. At the low end
+  the recovered P sits only +0.000 to +0.020 dB/km above the truth (m = 1, 1.5, 2; both σ_c ends), against a real excess
+  of +0.022 / +0.030 (28 GHz) and +0.039 / +0.049 dB/km (38 GHz): rule (a) fails in both bands at every m. At 1–2 mm/h the
+  method itself flattens P: −0.035 (m = 1) to −0.049 dB/km (m = 2) at 28 GHz, which is at least half the real −0.055, so
+  (b) holds at 28 GHz; at 38 GHz −0.027 to −0.043 against the real −0.097, so (b) fails there. Reading at every setting:
+  "no". Note (report only): every real E4 value 0.1–2 mm/h lies inside the 5–95 % range of the fake replicates (that range
+  is about ±0.04 dB/km at the low end), so the low-end excess is not outside the method's own scatter either.
+- **2. Antenna size.** Diameter grows with length: Spearman 0.59 [0.49, 0.67] (28 GHz, 113 links) and 0.38 [0.21, 0.51]
+  (38 GHz, 74 links); all release links of the bands 0.63 / 0.53. But 0.3 m dominates (95 of 113 and 65 of 74 links; the
+  median diameter is 0.3 m both below and above 1 km); the correlation comes from a few 0.45 / 0.6 m dishes on long links.
+  Same-diameter subset (0.3 m, all low cells eligible): excess 28 GHz +0.024 (0.1–0.2) and −0.002 (0.2–0.5) against
+  +0.030 / +0.022; 38 GHz +0.060 / +0.054 against +0.049 / +0.039. The 0.1–0.2 cell keeps over half its excess in both
+  bands, so (b) fails. The covariate line gives the same picture (diameter term g with an interval across 0 in the low
+  classes except 28 GHz 0.2–0.5).
+- **Final reading.** Radar binning: not explained (even at 2× the T1 error below 1 mm/h the straight line is not bent
+  into the measured low-end excess; the method does make part of the flattening at 1–2 mm/h, enough for it at 28 GHz,
+  not at 38 GHz). Antenna size: not explained (size grows with length, but with the diameter held at 0.3 m the low-end
+  excess stays). **Neither**, by the written rules.

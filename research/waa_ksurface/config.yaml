@@ -304,3 +304,17 @@ w_light:                                        # light-rain overestimate diagno
   w_low_db: 0.3                                 # (2) our WAA part below this
   short_km: 1.0                                 # (4)
   gauge_dry_mmh: 0.1                            # (4) gauge shows no rain
+ps_shape:                                       # path-law shape check (decisions.md, "Path-law shape check", logged before any code was run)
+  c_per_mmh: {"28 GHz": 0.107, "38 GHz": 0.197} # P_true = c R (dB/km), a straight line through zero
+  light_mmh: 1.0                                # the rain error is multiplied by m where the true rain is below this
+  m_light: [1.0, 1.5, 2.0]
+  reps: 20
+  seed_truth: 9100                              # + replicate (truth and noise; the same in every setting)
+  seed_error: 9600                              # + replicate (rain error)
+  shape_classes: 4                              # classes 0.1-0.2, 0.2-0.5, 0.5-1, 1-2 are judged
+  low_classes: [0, 1]                           # (a) too high: 0.1-0.2 and 0.2-0.5
+  flat_class: 3                                 # (b) flattening: 1-2
+  share: 0.5                                    # "at least half the real excess"
+  corr_min: 0.3                                 # antenna: |Spearman| at least this (and its interval excludes 0)
+  corr_boot: 2000
+  corr_seed: 9300
