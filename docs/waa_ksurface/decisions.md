@@ -3044,3 +3044,72 @@ Reading: "input" if our difference (radar-only − others) lies above 0, i.e. th
 - (4) "Input": 80 % [77, 82] of the light-rain bins on short gauge links are radar-only, and our residual there is +0.59 [+0.46, +0.81] dB above the other bins.
 
 Interpretation note, not a rule change: a 5 min gauge rate from 0.1 mm (weighing) or 0.2 mm (tipping) steps is either 0 or ≥ 1.2 mm/h. A light-rain bin with gauge "< 0.1 mm/h" therefore often means "no step yet", not "no rain". Part of the (4) contrast can come from the gauge resolution rather than from the radar.
+
+## Path-law shape check: radar binning or antenna size? (2026-11-25, logged before any code is run)
+
+**Question.** E4 measured P(R) (dB/km) above a straight line through zero below 0.5 mm/h, and flat near 1.4 mm/h (28 GHz
+0.045 / 0.062 / 0.093 / 0.098 dB/km at R_cell 0.14 / 0.37 / 0.64 / 1.44; 38 GHz 0.075 / 0.096 / 0.122 / 0.179 at
+0.13 / 0.29 / 0.65 / 1.41). Is that shape made by the method under the radar error (binning), by antenna size that grows
+with link length, or by neither? Fake data and metadata only; **no real model is refitted**; the only real-data number
+computed is the E4 length test itself rerun on a subset of links (part 2). TRAIN only, 14 events with a gauge ratio,
+28 / 38 GHz; VAL and TEST stay closed. Script `research/waa_ksurface/ps_shape.py`.
+
+**Reference line.** c·R with c = 0.107 dB/km per mm/h (28 GHz) and 0.197 (38 GHz). The real excess of an E4 cell =
+P_E4 − c·R_cell (read from the committed `tables/e4_remeasure_cells.csv`).
+
+**1. Fake storms.**
+- Fake world of T3 for candidate (ii) (`fakeworld.make`): the 4 563 real link-events, true rain = their real rain input;
+  W = the one store (F_true = 3·R / (R + 2) dB, 5 / 15 min), the same for every L; noise from E3 (white, offset per
+  link-event, offset per link). **One change: P_true = c·R** with the c above (straight line through zero).
+- Rain error: the T1 slow model (`fakeworld.rain_error_slow`: event part sd 0.45, shared part, the link's own part
+  σ_c / √n_cells, 0.9 correlated over 30 min), at σ_c = 0.18 and 0.26 (the two T1 ends). **Below 1 mm/h** (true rain
+  R_true < 1 mm/h in that bin) the whole error of the bin (event, shared and own parts) is multiplied by m, with
+  m = 1 (the T1 value), 1.5 and 2; the mean of exp(error) stays one in every bin (the −½·variance term uses m²).
+  Scaling all parts is the reading most favourable to the binning explanation.
+- Length test: exactly the E4 test (`candidates.instrument`: bins chosen by the area-mean radar Z with rule R2, per
+  link-event and class the median A − c and the mean own rain, Huber line over L, n_short = 5, the same eligibility).
+- 20 replicates per setting (3 values of m × 2 ends = 6 settings); truth and noise seed 9100 + replicate (the same in every
+  setting, so settings are paired), rain-error seed 9600 + replicate.
+- Reported per band, class (the five classes 0.1–5 mm/h) and setting: the median R_cell, the truth c·R_cell, the median
+  recovered P and its 5–95 % range over the replicates, the error, and the real E4 value and excess next to them.
+- **Reading (on the four classes 0.1–2 mm/h).** At one setting the fake test *reproduces the shape* if both hold in both
+  bands:
+  - (a) too high at the low end: in the classes 0.1–0.2 and 0.2–0.5 the median recovered error is > 0 and at least half
+    the real excess of that cell;
+  - (b) flattening: in the class 1–2 the median recovered error is < 0 and at least half the real shortfall in size
+    (error ≤ ½·real excess, the real excess being negative there).
+  "Partly" if only (a) or only (b) holds. A setting (value of m) counts as reproducing if it does so at either σ_c end
+  (the larger end is the one most favourable to binning); both ends are reported.
+  **Binning sentence:** "explained by radar binning" if m = 1 reproduces; "explained only if the radar error below
+  1 mm/h is at least m times the T1 value" if the smallest reproducing m is 1.5 or 2; "not explained by radar binning"
+  if m = 2 does not reproduce (a "partly" is named in the sentence).
+
+**2. Antenna size.**
+- Diameter: the release `sublinks` table (`site_0_antenna_diameter_m`, `site_1_antenna_diameter_m`, from
+  cml_metadata). The link diameter = the mean of its two ends (the share of links whose ends differ is reported). Links:
+  the distinct links of the 4 563 link-events, per band; the same numbers over all links of the band in the release are
+  reported next to them.
+- Correlation per band between L and the link diameter: Spearman (and Pearson), 90 % interval from 2 000 bootstrap draws
+  over links, seed 9300.
+- **Same-diameter subset:** per band, the links whose both ends have the band's most common diameter among these links.
+  The E4 measurement (`e4_remeasure.measure`: real data, 200 event-bootstrap draws, the E4 seed) is rerun on their
+  link-events only. Eligibility is the E4 rule (≥ 5 events, ≥ 5 links below 1 km and ≥ 5 of 1 km or more); the floor is
+  not lowered.
+- **Covariate line (always run, and the fallback):** on all E4 link-event values of a cell, the Huber line
+  (A − c) = I + s·L + g·(D − D_med) (same tuning 1.345, the same IRLS and scale as the E4 line; D_med = the median link
+  diameter of the band), same event bootstrap. Reported: s and g with intervals.
+- **Reading.** (a) a band has a length–size link if |Spearman| ≥ 0.3 and its 90 % interval excludes 0.
+  (b) in that band the low-end excess shrinks: in the classes 0.1–0.2 and 0.2–0.5, P − c·R_cell of the same-diameter
+  subset is less than half of the E4 excess in every such cell that is eligible; if no such cell of the subset is
+  eligible, (b) is judged on s of the covariate line instead.
+  **Antenna sentence:** "explained by antenna size" if (a) and (b) hold in both bands; "partly (band)" if in one;
+  "not explained by antenna size" if (a) fails in both bands, or (b) fails wherever (a) holds.
+
+**Final reading.** One sentence each: the binning sentence, the antenna sentence, and "neither" if both are "not
+explained".
+
+**Outputs.** `tables/ps_shape_fake.csv` (every replicate cell), `ps_shape_fake_summary.csv`, `ps_shape_antenna_corr.csv`,
+`ps_shape_same_d.csv`, `ps_shape_covariate.csv`; `figures/ps_shape_P.png/.pdf` (P against R per band: the line c·R, E4,
+and the median fake P per m, with distinct markers and line styles); `reports/ps_shape.md`; terminal log
+`reports/ps_shape_terminal.log`. Expected run time: about 20–40 min (120 fake length tests, then the subset with its
+bootstrap).
