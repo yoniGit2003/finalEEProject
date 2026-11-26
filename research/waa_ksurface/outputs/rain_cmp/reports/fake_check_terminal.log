@@ -1,0 +1,17 @@
+19:53:09 TRAIN gauge link-events: 1983 (41 links, 43 events)
+19:53:21    (forward) ours: largest difference 4.44e-16 dB
+19:53:21    (forward) Schleiss b: largest difference 7.11e-15 dB
+19:53:22    (forward) Pastorek b: largest difference 3.55e-15 dB
+19:53:26    (forward) Part 1 equation: largest difference 0.00e+00 dB
+19:53:28    (forward) no WAA: largest difference 3.55e-15 dB
+19:53:30    (forward) no memory: largest difference 3.55e-15 dB
+19:53:30 fake check: events ['E20150727_2140', 'E20150815_1305', 'E20150825_0145', 'E20150826_0520', 'E20150826_1620'] (355 link-events; eligible events 17)
+19:54:16    (fake) ours: total 0.0000 %, 5 min 2.13e-14 mm/h, clipped 0 -> PASS (1.1 min)
+19:54:19    (fake) Schleiss b: total 0.0000 %, 5 min 1.42e-14 mm/h, clipped 0 -> PASS (1.2 min)
+19:54:22    (fake) Pastorek b: total 0.0000 %, 5 min 1.78e-14 mm/h, clipped 0 -> PASS (1.2 min)
+19:54:58    (fake) Part 1 equation: total 19.3590 %, 5 min 4.28e+01 mm/h, clipped 14 -> FAIL (1.8 min)
+19:55:19    (fake) no WAA: total 0.0000 %, 5 min 1.42e-14 mm/h, clipped 0 -> PASS (2.2 min)
+19:56:07    (fake) no memory: total 0.0000 %, 5 min 2.13e-14 mm/h, clipped 0 -> PASS (3.0 min)
+19:56:07 report: research/waa_ksurface/outputs/rain_cmp/reports/fake_check.md
+19:56:07 === fake check: FAIL: STOP ===
+exit 1 (the STOP of the fake check)

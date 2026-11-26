@@ -1,0 +1,7 @@
+model,lag (min),bins,largest |own - official| (dB),ok
+ours,0,377846,4.440892098500626e-16,True
+Schleiss b,1,377846,7.105427357601002e-15,True
+Pastorek b,1,377846,3.552713678800501e-15,True
+Part 1 equation,1,377846,0.0,True
+no WAA,0,377846,3.552713678800501e-15,True
+no memory,0,377846,3.552713678800501e-15,True

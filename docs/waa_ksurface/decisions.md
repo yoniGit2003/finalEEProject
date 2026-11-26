@@ -3421,3 +3421,31 @@ retrieved rain over time.
 
 Code `research/waa_ksurface/rain_cmp/`, outputs `research/waa_ksurface/outputs/rain_cmp/`. VAL and TEST are loaded only
 by `python -m research.waa_ksurface.rain_cmp.compare --real`, once; the run saves every retrieval before any metric.
+
+#### Result of Step 1 (run 2026-11-26 19:53-19:56, TRAIN only; report `rain_cmp/reports/fake_check.md`, log `fake_check_terminal.log`)
+
+Run note: the default MKL threading layer of the `cmlpipe` environment crashes on a large matrix product (Windows
+0xc06d007f, a DLL that fails to load); the run sets `MKL_THREADING_LAYER=SEQUENTIAL` (threading only, no number changed).
+The first attempt died at that point, before any check had a result.
+
+**Forward code check: PASS** (largest |own step − official forward code|, 5 min, 1 983 TRAIN gauge link-events): ours
+4.4e-16, Schleiss b 7.1e-15, Pastorek b 3.6e-15, Part 1 0, no WAA 3.6e-15, no memory 3.6e-15 dB.
+
+**Fake check** (events E20150727_2140, E20150815_1305, E20150825_0145, E20150826_0520, E20150826_1620; 355 link-events,
+326 with a gauge total ≥ 1 mm; 1-min gauge up to 108 mm/h):
+
+| model | largest total error | largest 5-min error | verdict |
+|---|---|---|---|
+| ours, Schleiss b, Pastorek b, no WAA, no memory | 0.0000 % | ≤ 2e-14 mm/h | PASS |
+| Part 1 equation | 19.36 % | 42.8 mm/h | FAIL |
+
+Information (not a rule, run after the verdict, same events): the Part 1 retrieval equals min(true, 40 mm/h) to 4e-14 mm/h
+on every minute; link-events without a gauge minute above 40 mm/h come back exact (7.8e-14 %), and every failing value is in
+the 102 link-events with such minutes (390 minutes). The failure is the equation's own valid range (F and P held above
+40 mm/h), as stated before the run, not the inversion. The "clipped minutes" count (14) undercounts these minutes, because
+y = g(40) exactly there; it only counts the minutes where rounding put y above g(40).
+
+**Verdict: FAIL for the Part 1 equation → STOP.** Step 2 is not run; VAL and TEST were not loaded. The user decides,
+for example: (a) keep Part 1 with its ceiling and report it as retrieving at most 40 mm/h, (b) drop Part 1 from the
+comparison, or (c) score the fake check on min(true, 40) for Part 1 only. Any of these is a rule change, to be logged
+before Step 2.
