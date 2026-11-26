@@ -1,0 +1,18 @@
+# Settings of the P heavy check (decisions.md, "P heavy"). The branch settings stay in ../config.yaml, read only.
+rain_classes_mmh: [[1, 2], [2, 5], [5, 10], [10, 20], [20, 1000]]   # half-open [lo, hi)
+length_classes_km: [[0, 1], [1, 2], [2, 4], [4, 100]]
+long_km: 3.0                    # the pass-rule set of Step 1
+usable: {min_links: 5, min_events: 5}
+heavy_above_mmh: 3.0            # Step 1 STOP rule: a usable class must start at or above this
+fake:                           # Step 2
+  p_factor: 0.8                 # P_true = 0.8 x ITU-R P.838-3
+  reps: 20
+  seed: 9700
+  f_shifts_db: [-0.5, 0.0, 0.5] # 0 = information only
+  shift_from_mmh: 1.0
+  tolerance_rel: 0.20
+  judged_band: "28 GHz"
+  rule_lmin_km: [3, 4, 5, 6]    # the L_min of the rule
+  info_lmin_km: [1, 2]
+  length_bins_km: [[1, 2], [2, 3], [3, 4], [4, 6], [6, 100]]
+  heavy_from_mmh: 5.0           # the non-gating heavy-only reading

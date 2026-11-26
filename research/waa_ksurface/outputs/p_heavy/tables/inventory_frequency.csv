@@ -1,0 +1,13 @@
+length,kind,links,<15 GHz,15-25 GHz,25-30.5 GHz (28),30.5-35 GHz (32),35-40 GHz (38),sublinks,f_min,f_median,f_max,share_vertical
+0-1 km,release TRAIN links,52,0.0,0.0,19.0,0.0,33.0,,,,,
+1-2 km,release TRAIN links,75,0.0,0.0,32.0,10.0,33.0,,,,,
+2-4 km,release TRAIN links,94,0.0,0.0,55.0,10.0,29.0,,,,,
+>=4 km,release TRAIN links,64,7.0,19.0,29.0,6.0,3.0,,,,,
+0-1 km,learning sub-links 28 GHz,17,,,,,,31.0,28.178,29.1865,29.2705,1.0
+1-2 km,learning sub-links 28 GHz,25,,,,,,49.0,28.1785,28.2625,29.2705,1.0
+2-4 km,learning sub-links 28 GHz,48,,,,,,93.0,28.1785,28.2625,29.2705,0.956989247311828
+>=4 km,learning sub-links 28 GHz,23,,,,,,39.0,28.1785,29.1865,29.2705,1.0
+0-1 km,learning sub-links 38 GHz,24,,,,,,36.0,37.058,38.43,38.584,1.0
+1-2 km,learning sub-links 38 GHz,25,,,,,,41.0,37.156,37.324,38.584,1.0
+2-4 km,learning sub-links 38 GHz,24,,,,,,45.0,37.212,38.318,38.682,1.0
+>=4 km,learning sub-links 38 GHz,1,,,,,,1.0,38.528,38.528,38.528,1.0

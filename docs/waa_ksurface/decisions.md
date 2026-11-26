@@ -3134,3 +3134,136 @@ bootstrap).
   into the measured low-end excess; the method does make part of the flattening at 1–2 mm/h, enough for it at 28 GHz,
   not at 38 GHz). Antenna size: not explained (size grows with length, but with the diameter held at 0.3 m the low-end
   excess stays). **Neither**, by the written rules.
+
+## P heavy: can P(R) in heavy rain be measured from long links? (2026-11-26, side check; each step logged before it is run)
+
+**Question.** On a long link in heavy rain the path term L·P(R) is much larger than the antenna term W (about 2-3 dB),
+so P can be estimated per bin as (A − c − W_model) / L, and an error of W is divided by L. Is there enough long-link
+heavy rain to do it, does the method recover a known P, and would the measured P change the k-surface result?
+**Nothing in Part 1 or in the frozen k-surface equation (`a8_equation_frozen.json`) is edited.** Code in
+`research/waa_ksurface/p_heavy/`, outputs in `research/waa_ksurface/outputs/p_heavy/{tables,figures,reports}`. TRAIN
+only; VAL and TEST stay closed. If a step fails its rule, the check stops there and is reported.
+
+**Data of every step.** The 14 learning (gauge-ratio) TRAIN events, 28 and 38 GHz, every learning link-event (4563), the
+setting of `w_cv.setting()`: rain input R = radar path mean / g_e (1 min, held over 5 min), scored 5 min bins = counted
+bins with a finite A − c. R of a bin = the mean of its 5 one-minute values. 32 GHz is excluded from this branch by rule
+A1e; its counts are reported in Step 1 for information only (Part 1 TRAIN dataset `data.train()`, the same 14 events,
+radar / g_e), never used to fit.
+
+### Step 1: inventory (2026-11-26, logged before any code is run; no fitting)
+
+- **Table.** Per band (28, 38; 32 for information), rain class (mm/h, half-open: 1-2, 2-5, 5-10, 10-20, ≥ 20) × length
+  class (km: < 1, 1-2, 2-4, ≥ 4): rainy minutes (= scored 5 min bins in the class × 5), the number of distinct links and
+  of distinct events with at least one such bin. Next to it, per band and rain class, the same three numbers for links
+  of **≥ 3 km** (the pass-rule set).
+- **Frequency mix.** Per length class, over the distinct links of the TRAIN link split in the release (`links` table,
+  every band, status as in the release): links per frequency band of the data layer, and inside 28 / 38 GHz of the
+  learning link-events the min / median / max sub-link frequency and the polarization shares. This is the confound
+  (long links are mostly lower frequency, outside 28 / 38 GHz).
+- **Pass rule (dated 2026-11-26).** A (band, rain class) is **usable** if at least 5 distinct links of ≥ 3 km have a
+  scored bin in it AND those bins come from at least 5 distinct events. **If no class above 3 mm/h (i.e. 5-10, 10-20,
+  ≥ 20; the class 2-5 is centred near 3 mm/h and does not count) is usable in any band (28 or 38 GHz), STOP: the idea is
+  not viable on this data (verdict a).**
+- Script `p_heavy/inventory.py`; tables `p_heavy/tables/inventory_cells.csv`, `inventory_long.csv`,
+  `inventory_frequency.csv`; report `p_heavy/reports/inventory.md`.
+
+#### Result of Step 1 (run 2026-11-26 15:48, exit 0, 3 s; report `p_heavy/reports/inventory.md`)
+
+- Links of ≥ 3 km (minutes / links / events): **28 GHz** 1-2: 70420 / 51 / 14; 2-5: 72420 / 51 / 14; 5-10: 29120 / 51 / 13;
+  10-20: 5945 / 49 / 12; ≥ 20: 865 / 29 / 8 — **all five usable**. **38 GHz**: only 4 links of ≥ 3 km (one of ≥ 4 km) —
+  **no class usable**. 32 GHz (information only): 7 links of ≥ 3 km, 1-2 / 2-5 / 5-10 would be usable, 10-20 and ≥ 20 not.
+- Frequency mix (release TRAIN links): ≥ 4 km 64 links, of them 26 below 25 GHz, 29 at 28 GHz, 6 at 32 GHz, 3 at 38 GHz;
+  below 4 km no link under 25 GHz. Inside 28 GHz the sub-links are 28.18-29.27 GHz in every length class (no frequency
+  confound inside the band), vertical 96-100 %. The confound acts between bands: 38 GHz has almost no long links.
+- **Verdict: PASS** (usable classes above 3 mm/h: 28 GHz 5-10, 10-20, ≥ 20). The check continues **for 28 GHz only**;
+  38 GHz P heavy cannot be measured from long links on this data.
+
+### Step 2: does the method recover a known P? (2026-11-26, logged before any code is run; fake data only)
+
+**What it does.** Fake storms on the real TRAIN learning link-events of 28 GHz (the band that Step 1 left; the 38 GHz
+link-events are simulated too, because W and the radar error are made for all, but not judged), with a known P that is
+not ITU and not the current extension, then the estimator of Step 3 applied blind, with a deliberately wrong W.
+**Why:** the estimator divides the W error by L but keeps the radar error (selection of bins by an erroneous radar R
+lowers the true rain behind a heavy class); only a known truth shows whether the two together leave P within 20 %.
+
+**Fake world (one replicate).**
+- True rain per minute: `fake6.rain_per_minute` on the real rain input (radar / g_e) of every link-event (as A6).
+- **P_true = 0.8 × ITU-R P.838-3** at the sub-link's own frequency and polarization (`tails.itu_p838`), at the true
+  1 min rain. (28 GHz: 0.8·a·R^b with a ≈ 0.20-0.22, b ≈ 0.92; this is about 2× the E4 P at 1.4 mm/h.)
+- **W_true = the frozen k-surface equation** (`a8_equation_frozen.json` through `b_val.ours_model`: K0 wetting 1 / k_wet
+  10.92 min, the step 8 switch drying, F_full with its frozen extension) driven by the TRUE 1 min rain, with the A6 link
+  shift (sd 0.088 dB per link, added to F while it rains).
+- A − c = W_true + L·P_true + the A6 noise (offset per link-event sd 0.136 dB, white 0.072 dB per minute), rounded to the
+  **0.3 dB grid** with a random phase per link-event (as `fake6.make`), then 5 min means; c = 0.
+- **Radar input** seen by the estimator: the true 5 min rain × the T1 slow error at σ_c = 0.26 (`fake6.radar_seen`:
+  event part sd 0.45, shared part, the link's own part σ_c / √n_cells, so **larger on short links**; 0.9 correlated over
+  30 min).
+- 20 replicates, seed 9700 + replicate (truth, noise and radar error); the three estimator variants below read the
+  same replicate (paired).
+
+**The estimator (the same code is used on real data in Step 3).**
+- W_model = the frozen equation driven by the radar input, with **F shifted by s** wherever the radar input of the
+  minute is ≥ 1 mm/h (s = −0.5, 0, +0.5 dB; s = 0 is reported for information); 5 min mean W5.
+- Per scored bin of a link of L ≥ L_min, rain class by its radar R5 (mean of the 5 one-minute inputs): p = (A − c − W5) / L.
+- Per link-event with at least one bin in the class: the median p and the mean R5 of those bins.
+- Class value **P̂ = Huber location** (k = 1.345, MAD scale, IRLS 50 iterations, the E4 tuning) of the link-event
+  medians; **R_cell** = the median of the link-event mean R5.
+- A class is estimated only if it passes the Step 1 floor on the same selection (≥ 5 links, ≥ 5 events).
+- Truth of a cell: P_true(R_cell) = 0.8·ITU at the median sub-link frequency of its link-events (vertical).
+  Error = (P̂ − P_true(R_cell)) / P_true(R_cell); per class the **median error over the 20 replicates**, with the 5-95 %
+  range beside.
+
+**Pass rule (dated 2026-11-26), as asked:** in **every usable 28 GHz class** (1-2, 2-5, 5-10, 10-20, ≥ 20 mm/h), |median
+error| ≤ 20 % at **both** s = −0.5 and s = +0.5 dB, with links of ≥ 3 km. **Minimum length:** the same is computed for
+L_min = 3, 4, 5, 6 km (each class re-checked against the floor at that L_min); per class the chosen L_min = the smallest
+of these at which it passes at both shifts; the class passes if one exists. The error is also reported per length bin
+(1-2, 2-3, 3-4, 4-6, ≥ 6 km, each bin alone) and for L_min = 1, 2 km, for information.
+**If any usable class passes at no L_min, Step 2 fails: STOP and report (verdict a).**
+
+**Expected before the run (arithmetic, written down so that it cannot be read into the result afterwards).** A W error
+of 0.5 dB in steady rain gives a P error of 0.5 / L dB/km. With the fake P (0.8 × ITU) of about 0.22 / 0.47 / 0.97 / 1.85 /
+3.7 dB/km at 1.4 / 3.2 / 7 / 14 / 30 mm/h, at L = 3 km that is about 76 / 35 / 17 / 9 / 4.5 % (at 6 km half of it). So the
+classes 1-2 and 2-5 mm/h are expected to FAIL at every L_min (they are not "heavy" rain; there L·P is not ≫ W), and the
+step to fail by the rule as written. **A non-gating reading** is also written now and reported beside: the same rule on
+the heavy classes only (5-10, 10-20, ≥ 20 mm/h). It is not a pass; it is for the user's decision on whether to continue
+with a rule restricted to heavy rain (that would be a rule change, made only if asked).
+
+Script `p_heavy/fake_recovery.py`; tables `fake_recovery_runs.csv` (every replicate, variant, L_min / length bin and
+class), `fake_recovery_summary.csv`; figure `fake_recovery_error_vs_length` (.png / .pdf); report `fake_recovery.md`.
+
+#### Result of Step 2 (run 2026-11-26 16:02-16:06, 20 replicates; report `p_heavy/reports/fake_recovery.md`, log `p_heavy/reports/fake_recovery_terminal.log`)
+
+**Disclosures.** (i) One smoke replicate (`--reps 1`, nothing saved) was seen before the full run; it showed a large
+negative error in the heavy classes. (ii) A **code check** was then added (reported, not part of the rule): replicate 0
+with the estimator reading the TRUE rain instead of the radar. Error at s = 0, L ≥ 3 km: −8.7 / −7.9 / −5.9 / −1.7 /
++1.0 % (1-2 … ≥ 20 mm/h); with the ±0.5 dB F shift the heavy classes stay within 20 % (5-10: +5 / −17 %; 10-20: +4 /
+−7 %; ≥ 20: +4 / −2 %). The estimator code is right, and the W error is divided by L as the idea says. (iii) The first full
+run crashed inside matplotlib after the runs were saved: a Windows DLL-load failure of numpy LAPACK
+(`np.linalg.lstsq` / `solve`) when the cmlpipe python is called without the activated env PATH. It was fixed by
+prepending the env's `Library\bin` etc. to PATH (what `conda activate` does). The tables, figure and report were
+rebuilt from the saved runs (`--report`). No number of Steps 1-2 uses LAPACK. No rule was changed.
+
+**Result (28 GHz, median error over 20 replicates; L ≥ 3 km, F −0.5 / 0 / +0.5 dB).**
+
+| class (mm/h) | F −0.5 | F 0 (info) | F +0.5 | at L ≥ 4 km (−0.5 / +0.5) | passes |
+|---|---|---|---|---|---|
+| 1-2 | +51.0 % | +20.8 % | −8.0 % | +43.7 / −6.1 % | no |
+| 2-5 | +32.9 % | +13.8 % | −5.0 % | +28.1 / −3.7 % | no |
+| 5-10 | +5.7 % | −5.2 % | −15.7 % | +1.5 / −16.6 % | **yes (L_min 3 km)** |
+| 10-20 | −11.1 % | −17.1 % | −23.0 % | −14.2 / −24.3 % | no |
+| ≥ 20 | −18.6 % | −21.7 % | −25.0 % | −20.4 / −25.8 % | no |
+
+L_min = 5 and 6 km: no class passes the Step 1 floor (fewer than 5 links of 28 GHz are that long). The 5-95 % range over
+the replicates is about ±25-30 % at s = 0.
+
+**Reading.** The expected failure at 1-2 and 2-5 mm/h happened. The heavy classes 10-20 and ≥ 20 also fail, and not
+because of W: even with no F shift they come out 17-22 % low, and the code check with the true rain is unbiased. The cause
+is the **radar error** (T1 model, event part sd 0.45). Bins are chosen by an erroneous radar R. A bin in a heavy class
+has, on average, less true rain than its R_cell (regression to the mean), so P(R_cell) is underestimated. In the light
+classes the effect goes the other way (+14 to +21 %). Dividing by L does not remove an error in R. The non-gating
+heavy-only reading (5-10, 10-20, ≥ 20) also fails.
+
+**Verdict: Step 2 FAILS its rule → STOP. Verdict (a), not viable as specified.** Steps 3-5 are not run. P heavy is
+not estimated on real data, and the k-surface result is not touched. What could make it viable needs a new rule (the
+user's decision, not made here): a correction for the radar errors-in-variables bias (e.g. deconvolution against the
+fake world, as candidate (iii) of E2), or classes chosen by something independent of the link's own radar error.
