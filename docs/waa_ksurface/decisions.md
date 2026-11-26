@@ -3469,3 +3469,20 @@ the model (its file holds F and P constant above 40 mm/h), and Part 1 stays in t
 5. Before Step 2, `compare.py --dryrun-train` runs the whole Step 2-3 path on TRAIN, written to the scratch cache only
    (not a result); its number of scored link-events is reported. Then Step 2 and Step 3 run on VAL and TEST as
    pre-registered.
+
+#### Result of the Part 1 rerun under the rule change (run 2026-11-26 20:05, TRAIN only; `rain_cmp/tables/fake_check_part1_capped.csv`)
+
+Part 1 equation scored against min(true, 40 mm/h), same 5 events / 355 link-events: largest total error 7.8e-14 %, largest
+5-min error 2.0e-14 mm/h, minutes with true rain above 40 mm/h (fixed counter) 390. **PASS.** With the other five models'
+Step 1 PASS, Step 1 passes as amended. The clipped counter in `compare.py` now counts the minutes whose gauge 1-min rate is
+above R_hi (on the minutes the model retrieves); the old count (y above g(R_hi)) is no longer reported.
+
+#### Dry run of Step 2-3 on TRAIN (2026-11-26 20:06-20:19, scratch cache only, not a result; logged before VAL / TEST are loaded)
+
+`compare.py --dryrun-train` ran end to end (exit 0, 12.9 min): 1 983 TRAIN gauge link-events scored (41 links, 43 events),
+376 875 scored 5-min bins, 3 836 M1 windows, 902 M2 link-events; tables, both figures, the report and the information line
+were written. Two presentation fixes made after it, before the real run (no rule changed):
+- **M3 class 0.1-1 mm/h is empty by the gauge resolution**: one gauge step (0.1 mm, weighing gauges; 0.2 mm tipping) in
+  5 min is already 1.2 mm/h, so no 5-min gauge mean can lie in 0.1-1 mm/h. Its reading now says "n/a (no bins)" instead
+  of "tie". The pre-registered class is kept and reported as empty.
+- The M1 figure has one shared x-axis label (two overlapped).

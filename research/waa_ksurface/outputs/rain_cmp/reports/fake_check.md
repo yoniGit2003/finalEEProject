@@ -35,3 +35,13 @@ Events (seed 4700): E20150727_2140, E20150815_1305, E20150825_0145, E20150826_05
 | no memory | 355 | 326 | 0.0 | 0.0 | 0 | 10039 / E20150826_0520 | True |
 
 **Verdict: FAIL: STOP.**
+
+## (c) Rule change after Step 1: Part 1 rerun against min(true, 40 mm/h) (decisions.md, logged before Step 2)
+
+The fake check must test the inversion, not the model's valid range; the Part 1 equation **retrieves at most 40 mm/h** and stays in the comparison with that ceiling. Same events (E20150727_2140, E20150815_1305, E20150825_0145, E20150826_0520, E20150826_1620), same thresholds. The other five models keep their results above. The counter now counts the minutes whose TRUE rain is above R_hi.
+
+| model | link-events | with total >= 1 mm | largest total error (%) | largest 5 min error (mm/h) | minutes true > R_hi | worst link-event | pass |
+|---|---|---|---|---|---|---|---|
+| Part 1 equation vs min(true, 40 mm/h) | 355 | 326 | 0.0 | 0.0 | 390 | 10039 / E20150825_0145 | True |
+
+**Verdict (Part 1 vs min(true, 40 mm/h)): PASS.** Run time 0.6 min.

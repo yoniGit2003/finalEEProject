@@ -33,6 +33,17 @@ CLASSES = [("0.1-1", 0.1, 1.0), ("1-5", 1.0, 5.0), ("> 5", 5.0, np.inf)]    # M3
 DRY_MIN = 120                    # M4: gauge 0 for this long before and after
 SPLITS = ("val", "test")
 SERIES = M.MODELS + ["radar (raw, context)"]
+P1 = "Part 1 equation"
+P1_LABEL = "Part 1 equation (retrieves at most 40 mm/h)"     # rule change after Step 1: next to every Part 1 number
+
+
+def lab(s):
+    return P1_LABEL if s == P1 else s
+
+
+def labelled(t):
+    """A table with every Part 1 name carrying its ceiling."""
+    return t.apply(lambda c: c.map(lambda v: v.replace(P1, P1_LABEL) if isinstance(v, str) and P1_LABEL not in v else v))
 RADAR = SERIES[-1]
 
 DISCLOSURE = ("**Disclosure.** VAL has been read by this branch (Block B, twice: Deviation 16) and TEST twice (Part 1's S8, then this "
@@ -95,14 +106,16 @@ def retrieve_set(split):
     y, n1, nfill = M.measured_minutes(D)
     mods = M.build(le)
     n = D["le_n"]
+    G = gauge_minutes(D)
     R5, clip = {}, {}
     for name, m in mods.items():
-        R_in, c = M.invert(m, y, M.R_HI[name])
-        R5[name] = M.to5(M.unlag(R_in, m.lag, n), n, 3)
-        clip[name] = int(c.sum())
+        R_in, _ = M.invert(m, y, M.R_HI[name])
+        Rm = M.unlag(R_in, m.lag, n)
+        R5[name] = M.to5(Rm, n, 3)
+        clip[name] = int(((G > M.R_HI[name]) & np.isfinite(Rm)).sum())     # the fixed counter: TRUE (gauge) rain above R_hi
         log(f"   {split.upper()} {name}: retrieved; clipped minutes {clip[name]} ({(time.time() - t0) / 60:.1f} min)")
     r = {"split": split, "le": le, "n5": n // 5, "R5": R5, "clipped": clip, "g5": M.to5(gauge_minutes(D), n, 5),
-         "radar5": np.asarray(D["r5"], float), "m4": m4_bins(D), "minutes_1min": n1, "minutes_from_5min": nfill,
+         "radar5": np.asarray(D["r5"], float), "m4": m4_bins(D), "over40": np.nanmax(np.where(np.isfinite(G), G, -1.0), axis=1) > 40.0, "minutes_1min": n1, "minutes_from_5min": nfill,
          "minutes_total": int(n.sum()), "built": built}
     save_pickle(r, split)
     return r
@@ -147,7 +160,8 @@ def fmt_ci(v, d, nd=3):
     return f"{v:.{nd}f} [{lo:.{nd}f}, {hi:.{nd}f}]"
 
 
-def metrics(r):
+def metrics(r, exclude=None):
+    """Every metric of one set. exclude = link-events left out (the information line: any gauge minute above 40 mm/h)."""
     le, n5 = r["le"], r["n5"]
     bin_le = np.repeat(np.arange(len(le)), n5)
     boff = np.r_[0, np.cumsum(n5)[:-1]]
@@ -157,6 +171,8 @@ def metrics(r):
     g = r["g5"]
     vals = {**r["R5"], RADAR: r["radar5"]}
     scored = np.isfinite(g) & np.logical_and.reduce([np.isfinite(r["R5"][m]) for m in M.MODELS])
+    if exclude is not None:
+        scored &= ~np.asarray(exclude, bool)[bin_le]
     rad_ok = np.isfinite(r["radar5"])
     out = {"E": len(ev_names), "scored": int(scored.sum())}
 
@@ -228,7 +244,10 @@ def metrics(r):
                          "RMSE (mm/h) [90 %]": fmt_ci(float(np.sqrt(e2.mean())) if len(e2) else np.nan, d3[s], 2)})
         for row in rows:
             s = row["model"]
-            row["reading"] = "-" if s == "ours" else ("context, no reading" if s == RADAR else reading(d3[s] - d3["ours"], s)[2])
+            if row["bins"] == 0:                                # e.g. 0.1-1 mm/h: one gauge step (0.1 mm) in 5 min is already 1.2 mm/h
+                row["reading"] = "n/a (no bins)"
+            else:
+                row["reading"] = "-" if s == "ours" else ("context, no reading" if s == RADAR else reading(d3[s] - d3["ours"], s)[2])
         m3 += rows
     out["m3"] = pd.DataFrame(m3)
 
@@ -257,10 +276,10 @@ def fig_m1(res):
             mk, fc = ("o", INK) if s == "ours" else (("D", "white") if s == RADAR else ("s", INK2))
             ax.errorbar(row._tot, i, xerr=[[row._tot - row._lo], [row._hi - row._tot]], fmt=mk, mfc=fc, mec=INK, ecolor=INK2, ms=8, capsize=3, lw=1.5)
             ax.annotate(f"{row._tot:.3f}", (row._hi, i), xytext=(5, 0), textcoords="offset points", va="center", fontsize=8, color=INK)
-        ax.set_yticks(range(len(ylab)), ylab)
+        ax.set_yticks(range(len(ylab)), [lab(s) for s in ylab])
         ax.set_title(f"{split.upper()} ({res[split]['windows']} windows, {res[split]['E']} events)", fontsize=10)
-        ax.set_xlabel("false rain in the 60 min after the gauge rain ends (mm per window)")
         style_axes(ax)
+    fig.supxlabel("false rain in the 60 min after the gauge rain ends (mm per window)", fontsize=10)
     fig.suptitle("M1: retrieved rain after the rain has stopped (mean, 90 % event-bootstrap interval; open diamond = raw radar, context)", fontsize=10)
     fig.tight_layout()
     for ext in ("png", "pdf"):
@@ -287,7 +306,7 @@ def fig_example(r):
     for ax, s in zip(axes[1:], M.MODELS):
         ax.step(t, g[o:o + k], where="post", color="#b0b0b0", lw=2, label="gauge")
         ax.step(t, r["R5"][s][o:o + k], where="post", color=INK, lw=1.5, label=f"{s}, retrieved")
-        ax.text(0.01, 0.85, f"{s} (retrieved, black; gauge, grey)", transform=ax.transAxes, fontsize=9)
+        ax.text(0.01, 0.85, f"{lab(s)} (retrieved, black; gauge, grey)", transform=ax.transAxes, fontsize=9)
     for ax in axes:
         ax.set_ylabel("mm/h", fontsize=8)
         style_axes(ax)
@@ -311,16 +330,27 @@ def report(rs, secs=None):
                     "link-events": len(le), "events": le.event_id.nunique(), "28 / 38 GHz": f"{(le.band_name == '28 GHz').sum()} / {(le.band_name == '38 GHz').sum()}",
                     "scored 5 min bins": q["scored"], "M1 windows": q["windows"], "M2 link-events (gauge >= 1 mm)": q["m2_n"],
                     "minutes: 1 min A - c / from the 5 min bin / total": f"{r['minutes_1min']} / {r['minutes_from_5min']} / {r['minutes_total']}"})
-        clip += [{"set": s.upper(), "model": m, "clipped minutes (R = R_hi)": v, "R_hi (mm/h)": M.R_HI[m]} for m, v in r["clipped"].items()]
-    dat, clip = pd.DataFrame(dat), pd.DataFrame(clip)
+        clip += [{"set": s.upper(), "model": m, "minutes with gauge rain above R_hi": v, "R_hi (mm/h)": M.R_HI[m]} for m, v in r["clipped"].items()]
+    dat, clip = pd.DataFrame(dat), labelled(pd.DataFrame(clip))
     save(dat, P.CMP_DATA, index=False)
     save(clip, P.CMP_CLIP, index=False)
+    hide = lambda t: labelled(t[[c for c in t.columns if not c.startswith("_")]])       # noqa: E731
     for key, f in (("m1", P.CMP_M1), ("m2", P.CMP_M2), ("m3", P.CMP_M3), ("m4", P.CMP_M4)):
-        t = pd.concat([res[s][key].assign(set=s.upper()) for s in SPLITS], ignore_index=True)
-        save(t[[c for c in t.columns if not c.startswith("_")]], f, index=False)
+        save(hide(pd.concat([res[s][key].assign(set=s.upper()) for s in SPLITS], ignore_index=True)), f, index=False)
+    # the INFORMATION line of the rule change after Step 1: M2 and M3 without the link-events with any gauge minute above 40 mm/h
+    info, n_out = {}, {}
+    for s in SPLITS:
+        q = metrics(rs[s], exclude=rs[s]["over40"])
+        info[s] = (q["m2"], q["m3"])
+        n_out[s] = int(rs[s]["over40"].sum())
+    t2 = pd.concat([info[s][0].assign(set=s.upper()) for s in SPLITS], ignore_index=True)
+    t3 = pd.concat([info[s][1].assign(set=s.upper()) for s in SPLITS], ignore_index=True)
+    t2 = t2[[c for c in t2.columns if not c.startswith("reading")]]
+    t3 = t3[[c for c in t3.columns if not c.startswith("reading")]]
+    save(hide(t2), P.CMP_INFO_M2, index=False)
+    save(hide(t3), P.CMP_INFO_M3, index=False)
     fig_m1(res)
     ex = fig_example(rs["test"])
-    hide = lambda t: t[[c for c in t.columns if not c.startswith("_")]]       # noqa: E731
     L = ["# Rain comparison: every frozen model inverted to rain, against the City gauges\n", DISCLOSURE + "\n",
          "Written by `research/waa_ksurface/rain_cmp/compare.py` under the rules of `docs/waa_ksurface/decisions.md` (\"Rain comparison on "
          "OpenMRG\"). Nothing refitted; the frozen hashes of `t_test_freeze.json` were checked before the data was read. Inversion: per minute, "
@@ -331,8 +361,12 @@ def report(rs, secs=None):
          "## Data\n", md_table(dat), "", md_table(clip), ""]
     for s in SPLITS:
         L += [f"## {s.upper()}\n", "### M1 false rain after rain (the main metric)\n", md_table(hide(res[s]["m1"])), "",
-              "### M2 event totals\n", md_table(res[s]["m2"]), "", "### M3 rain rate by gauge class\n", md_table(res[s]["m3"]), "",
-              "### M4 dry periods (information only)\n", md_table(res[s]["m4"]), ""]
+              "### M2 event totals\n", md_table(hide(res[s]["m2"])), "", "### M3 rain rate by gauge class\n", md_table(hide(res[s]["m3"])), "",
+              "### M4 dry periods (information only)\n", md_table(hide(res[s]["m4"])), ""]
+    L += ["## INFORMATION (no reading, no claim): M2 and M3 without the link-events with any gauge minute above 40 mm/h\n",
+          "Rule change after Step 1, item 3. Left out: " + ", ".join(f"{s.upper()} {n_out[s]} link-events" for s in SPLITS)
+          + ". Same bootstrap draws. The readings come only from the main metrics above.\n",
+          md_table(hide(t2)), "", md_table(hide(t3)), ""]
     L += [f"## Figures\n", f"- `{rel(P.CMP_FIG_M1.with_suffix('.png'))}`: M1 per model, VAL and TEST.",
           f"- `{rel(P.CMP_FIG_EX.with_suffix('.png'))}`: TEST example, link {ex['cml_id']}, event {ex['event_id']}, L = {ex['L_km']:.2f} km, "
           f"gauge total {ex['gauge_mm']:.1f} mm (the L < 1 km TEST link-event with the largest gauge total).", ""]

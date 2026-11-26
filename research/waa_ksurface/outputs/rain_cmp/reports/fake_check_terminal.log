@@ -15,3 +15,6 @@
 19:56:07 report: research/waa_ksurface/outputs/rain_cmp/reports/fake_check.md
 19:56:07 === fake check: FAIL: STOP ===
 exit 1 (the STOP of the fake check)
+--- rule change after Step 1: Part 1 only, vs min(true, 40 mm/h) ---
+20:05:27    (fake, Part 1 vs min(true, 40)) total 7.77e-14 %, 5 min 2.04e-14 mm/h, minutes true > 40: 390 -> PASS
+exit 0

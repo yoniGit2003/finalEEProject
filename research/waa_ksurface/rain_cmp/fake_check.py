@@ -1,6 +1,7 @@
 """Rain comparison, Step 1: the inversion is checked on TRAIN only (decisions.md, "Rain comparison on OpenMRG").
 
-    python -m research.waa_ksurface.rain_cmp.fake_check
+    python -m research.waa_ksurface.rain_cmp.fake_check               (a) and (b), every model
+    python -m research.waa_ksurface.rain_cmp.fake_check --part1-only  (c) the rule change: Part 1 vs min(true, 40 mm/h)
 
 (a) Forward code check: each model's one-minute step (models.py), run forward with the radar / g_e input, must give the
     same 5 min A - c as the official forward code that Block B and t_test used, to 1e-9 dB. Else STOP.
@@ -61,6 +62,60 @@ def gauge_totals(D):
     return np.nansum(g, axis=1) / 60.0
 
 
+def score(name, m, Ds, les, true, cap):
+    """One model's fake check: forward from the true rain, inverted, scored. cap = True (the rule change after Step 1, Part 1
+    only): the truth it is scored against is min(true, R_hi). Clipped = minutes whose TRUE rain is above R_hi (the fixed
+    counter), on the minutes the model retrieves."""
+    n = Ds["le_n"]
+    y = M.forward(m, M.rain_minutes(Ds, Ds["rain_gauge"], m.lag))
+    R = M.unlag(M.invert(m, y, M.R_HI[name])[0], m.lag, n)
+    tr = np.where(np.isfinite(R), true, np.nan)               # the truth on the minutes the model retrieves
+    clip = int((tr > M.R_HI[name]).sum())
+    if cap:
+        tr = np.minimum(tr, M.R_HI[name])
+    T_r, T_t = np.nansum(R, axis=1) / 60, np.nansum(tr, axis=1) / 60
+    big = T_t >= MIN_TOTAL_MM
+    e_all = np.abs(T_r / np.maximum(T_t, 1e-12) - 1)
+    e_tot = e_all[big]
+    e5 = np.abs(M.to5(R, n, 1) - M.to5(tr, n, 1))
+    worst = int(np.argmax(np.where(big, e_all, -1)))
+    return {"model": name + (" vs min(true, 40 mm/h)" if cap else ""), "link-events": len(les), "with total >= 1 mm": int(big.sum()),
+            "largest total error (%)": 100 * float(e_tot.max()), "largest 5 min error (mm/h)": float(np.nanmax(e5)),
+            "minutes true > R_hi": clip, "worst link-event": f"{les.cml_id[worst]} / {les.event_id[worst]}",
+            "pass": bool(e_tot.max() <= TOL_TOTAL and np.nanmax(e5) < TOL_5MIN)}
+
+
+def fake_set(D, le):
+    """The 5 TRAIN events (seed 4700) and their link-events of Step 2's kind."""
+    tot = gauge_totals(D)
+    ev_ok = sorted(le.event_id[tot >= MIN_TOTAL_MM].unique())
+    events = sorted(np.random.default_rng(SEED).choice(ev_ok, N_EVENTS, replace=False).tolist())
+    keep = le.event_id.isin(events).to_numpy()
+    return sid.subset(D, keep), le[keep].reset_index(drop=True), events, ev_ok
+
+
+def part1_only():
+    """The rule change after Step 1: Part 1's fake check rerun against min(true, 40 mm/h); the other models keep their results."""
+    t0 = time.time()
+    D, le = train_gauge_set()
+    Ds, les, events, _ = fake_set(D, le)
+    true = M.rain_minutes(Ds, Ds["rain_gauge"])
+    row = score("Part 1 equation", M.Part1(les), Ds, les, true, cap=True)
+    t = pd.DataFrame([row])
+    save(t.round(6), P.FC_PART1, index=False)
+    log(f"   (fake, Part 1 vs min(true, 40)) total {row['largest total error (%)']:.2e} %, 5 min {row['largest 5 min error (mm/h)']:.2e} mm/h, "
+        f"minutes true > 40: {row['minutes true > R_hi']} -> {'PASS' if row['pass'] else 'FAIL'}")
+    txt = P.FC_REPORT.read_text(encoding="utf-8")
+    txt += ("\n## (c) Rule change after Step 1: Part 1 rerun against min(true, 40 mm/h) (decisions.md, logged before Step 2)\n\n"
+            "The fake check must test the inversion, not the model's valid range; the Part 1 equation **retrieves at most 40 mm/h** and stays "
+            f"in the comparison with that ceiling. Same events ({', '.join(events)}), same thresholds. The other five models keep their "
+            "results above. The counter now counts the minutes whose TRUE rain is above R_hi.\n\n"
+            + md_table(t.round(6)) + f"\n\n**Verdict (Part 1 vs min(true, 40 mm/h)): {'PASS' if row['pass'] else 'FAIL: STOP'}.** "
+            f"Run time {(time.time() - t0) / 60:.1f} min.\n")
+    save(txt, P.FC_REPORT)
+    return 0 if row["pass"] else 1
+
+
 def main():
     t0 = time.time()
     D, le = train_gauge_set()
@@ -83,11 +138,7 @@ def main():
         return 1
 
     # ---- (b) fake check
-    tot = gauge_totals(D)
-    ev_ok = sorted(le.event_id[tot >= MIN_TOTAL_MM].unique())
-    events = sorted(np.random.default_rng(SEED).choice(ev_ok, N_EVENTS, replace=False).tolist())
-    keep = le.event_id.isin(events).to_numpy()
-    Ds, les = sid.subset(D, keep), le[keep].reset_index(drop=True)
+    Ds, les, events, ev_ok = fake_set(D, le)
     tot_s = gauge_totals(Ds)
     ev_tab = les.assign(gauge_mm=tot_s).groupby("event_id").agg(link_events=("cml_id", "size"), links=("cml_id", "nunique"),
                                                                   gauge_mm_max=("gauge_mm", "max")).reset_index()
@@ -97,23 +148,11 @@ def main():
     peak = float(np.nanmax(true))
     mods = M.build(les)
     rows = []
-    n = Ds["le_n"]
     for name, m in mods.items():
-        y = M.forward(m, M.rain_minutes(Ds, Ds["rain_gauge"], m.lag))
-        R_in, clip = M.invert(m, y, M.R_HI[name])
-        R = M.unlag(R_in, m.lag, n)
-        tr = np.where(np.isfinite(R), true, np.nan)           # the truth on the minutes the model retrieves
-        T_r, T_t = np.nansum(R, axis=1) / 60, np.nansum(tr, axis=1) / 60
-        big = T_t >= MIN_TOTAL_MM
-        e_tot = np.abs(T_r[big] / T_t[big] - 1)
-        e5 = np.abs(M.to5(R, n, 1) - M.to5(tr, n, 1))
-        worst = int(np.argmax(np.where(big, np.abs(T_r / np.maximum(T_t, 1e-12) - 1), -1)))
-        rows.append({"model": name, "link-events": len(les), "with total >= 1 mm": int(big.sum()),
-                     "largest total error (%)": 100 * float(e_tot.max()), "largest 5 min error (mm/h)": float(np.nanmax(e5)),
-                     "clipped minutes": int(clip.sum()), "worst link-event": f"{les.cml_id[worst]} / {les.event_id[worst]}",
-                     "pass": bool(e_tot.max() <= TOL_TOTAL and np.nanmax(e5) < TOL_5MIN)})
-        log(f"   (fake) {name}: total {100 * e_tot.max():.4f} %, 5 min {np.nanmax(e5):.2e} mm/h, clipped {int(clip.sum())} -> "
-            f"{'PASS' if rows[-1]['pass'] else 'FAIL'} ({(time.time() - t0) / 60:.1f} min)")
+        rows.append(score(name, m, Ds, les, true, cap=False))
+        log(f"   (fake) {name}: total {rows[-1]['largest total error (%)']:.4f} %, 5 min {rows[-1]['largest 5 min error (mm/h)']:.2e} mm/h, "
+            f"minutes with true rain above R_hi {rows[-1]['minutes true > R_hi']} -> {'PASS' if rows[-1]['pass'] else 'FAIL'} "
+            f"({(time.time() - t0) / 60:.1f} min)")
     sm = pd.DataFrame(rows)
     save(sm.round(6), P.FC_SUMMARY, index=False)
     ok = bool(sm["pass"].all())
@@ -143,4 +182,5 @@ def write_report(fw, sm, ev, info, secs):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    import sys
+    raise SystemExit(part1_only() if "--part1-only" in sys.argv else main())
