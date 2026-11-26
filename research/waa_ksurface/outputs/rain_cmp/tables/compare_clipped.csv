@@ -1,0 +1,13 @@
+set,model,minutes with gauge rain above R_hi,R_hi (mm/h)
+VAL,ours,0,200.0
+VAL,Schleiss b,0,200.0
+VAL,Pastorek b,0,200.0
+VAL,Part 1 equation (retrieves at most 40 mm/h),40,40.0
+VAL,no WAA,0,200.0
+VAL,no memory,0,200.0
+TEST,ours,0,200.0
+TEST,Schleiss b,0,200.0
+TEST,Pastorek b,0,200.0
+TEST,Part 1 equation (retrieves at most 40 mm/h),94,40.0
+TEST,no WAA,0,200.0
+TEST,no memory,0,200.0

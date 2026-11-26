@@ -1,0 +1,19 @@
+20:20:54 === every hash of t_test_freeze.json checked: unchanged ===
+20:21:00 VAL read: 3250 link-events built, 624 kept (41 links, 14 events) (0.1 min)
+20:22:01    VAL ours: retrieved; clipped minutes 0 (1.1 min)
+20:22:05    VAL Schleiss b: retrieved; clipped minutes 0 (1.2 min)
+20:22:10    VAL Pastorek b: retrieved; clipped minutes 0 (1.3 min)
+20:22:55    VAL Part 1 equation: retrieved; clipped minutes 40 (2.0 min)
+20:23:24    VAL no WAA: retrieved; clipped minutes 0 (2.5 min)
+20:24:17    VAL no memory: retrieved; clipped minutes 0 (3.4 min)
+20:24:23 TEST read: 3355 link-events built, 643 kept (41 links, 15 events) (0.1 min)
+20:25:52    TEST ours: retrieved; clipped minutes 0 (1.6 min)
+20:25:59    TEST Schleiss b: retrieved; clipped minutes 0 (1.7 min)
+20:26:06    TEST Pastorek b: retrieved; clipped minutes 0 (1.8 min)
+20:27:13    TEST Part 1 equation: retrieved; clipped minutes 94 (2.9 min)
+20:27:57    TEST no WAA: retrieved; clipped minutes 0 (3.7 min)
+20:29:17    TEST no memory: retrieved; clipped minutes 0 (5.0 min)
+20:29:18 === every retrieval saved (8.4 min) ===
+20:29:22 report: research/waa_ksurface/outputs/rain_cmp/reports/compare.md
+20:29:22 === rain comparison ended 2026-11-26 20:29:22 ===
+exit 0

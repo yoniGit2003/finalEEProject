@@ -1,0 +1,43 @@
+gauge class (mm/h),model,bins,events,RMSE (mm/h) [90 %],set
+0.1-1,ours,0,0,"nan [nan, nan]",VAL
+0.1-1,Schleiss b,0,0,"nan [nan, nan]",VAL
+0.1-1,Pastorek b,0,0,"nan [nan, nan]",VAL
+0.1-1,Part 1 equation (retrieves at most 40 mm/h),0,0,"nan [nan, nan]",VAL
+0.1-1,no WAA,0,0,"nan [nan, nan]",VAL
+0.1-1,no memory,0,0,"nan [nan, nan]",VAL
+0.1-1,"radar (raw, context)",0,0,"nan [nan, nan]",VAL
+1-5,ours,4555,12,"4.53 [3.53, 5.79]",VAL
+1-5,Schleiss b,4555,12,"5.46 [4.30, 7.04]",VAL
+1-5,Pastorek b,4555,12,"2.18 [1.88, 2.80]",VAL
+1-5,Part 1 equation (retrieves at most 40 mm/h),4555,12,"2.64 [2.25, 3.27]",VAL
+1-5,no WAA,4555,12,"11.67 [9.88, 14.36]",VAL
+1-5,no memory,4555,12,"3.40 [2.63, 4.72]",VAL
+1-5,"radar (raw, context)",4555,12,"3.05 [2.41, 3.77]",VAL
+> 5,ours,378,7,"18.50 [10.97, 23.50]",VAL
+> 5,Schleiss b,378,7,"11.92 [9.33, 13.49]",VAL
+> 5,Pastorek b,378,7,"8.55 [4.62, 11.10]",VAL
+> 5,Part 1 equation (retrieves at most 40 mm/h),378,7,"6.84 [5.11, 7.98]",VAL
+> 5,no WAA,378,7,"28.06 [22.06, 31.84]",VAL
+> 5,no memory,378,7,"17.24 [9.46, 22.16]",VAL
+> 5,"radar (raw, context)",378,7,"9.92 [6.60, 14.22]",VAL
+0.1-1,ours,0,0,"nan [nan, nan]",TEST
+0.1-1,Schleiss b,0,0,"nan [nan, nan]",TEST
+0.1-1,Pastorek b,0,0,"nan [nan, nan]",TEST
+0.1-1,Part 1 equation (retrieves at most 40 mm/h),0,0,"nan [nan, nan]",TEST
+0.1-1,no WAA,0,0,"nan [nan, nan]",TEST
+0.1-1,no memory,0,0,"nan [nan, nan]",TEST
+0.1-1,"radar (raw, context)",0,0,"nan [nan, nan]",TEST
+1-5,ours,10337,12,"3.38 [2.18, 4.12]",TEST
+1-5,Schleiss b,10337,12,"4.45 [2.62, 5.43]",TEST
+1-5,Pastorek b,10337,12,"2.13 [1.46, 2.53]",TEST
+1-5,Part 1 equation (retrieves at most 40 mm/h),10337,12,"2.25 [1.63, 2.60]",TEST
+1-5,no WAA,10337,12,"12.42 [8.65, 14.83]",TEST
+1-5,no memory,10337,12,"3.25 [1.68, 4.10]",TEST
+1-5,"radar (raw, context)",10337,12,"1.57 [1.43, 1.69]",TEST
+> 5,ours,541,6,"8.76 [6.85, 14.11]",TEST
+> 5,Schleiss b,541,6,"7.95 [7.42, 10.70]",TEST
+> 5,Pastorek b,541,6,"4.89 [3.85, 6.96]",TEST
+> 5,Part 1 equation (retrieves at most 40 mm/h),541,6,"5.07 [4.03, 7.17]",TEST
+> 5,no WAA,541,6,"23.70 [21.49, 28.12]",TEST
+> 5,no memory,541,6,"10.21 [8.79, 12.91]",TEST
+> 5,"radar (raw, context)",541,6,"6.32 [5.30, 8.47]",TEST

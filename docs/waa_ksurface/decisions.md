@@ -3486,3 +3486,27 @@ were written. Two presentation fixes made after it, before the real run (no rule
   5 min is already 1.2 mm/h, so no 5-min gauge mean can lie in 0.1-1 mm/h. Its reading now says "n/a (no bins)" instead
   of "tie". The pre-registered class is kept and reported as empty.
 - The M1 figure has one shared x-axis label (two overlapped).
+
+#### Result of the rain comparison (run 2026-11-26 20:20-20:29, exit 0; VAL and TEST each read once; report `rain_cmp/reports/compare.md`, log `compare_terminal.log`)
+
+NOT a blind test (disclosure above). Every hash of `t_test_freeze.json` checked unchanged before the read; nothing refitted.
+VAL: 624 link-events, 41 links, 14 events (311 with a gauge total ≥ 1 mm, 1 117 M1 windows from 12 events). TEST: 643
+link-events, 41 links, 15 events (309; 1 136 windows from 12 events). 1-min A − c used (40 / 243 minutes from the 5-min
+bin). Part 1 (retrieves at most 40 mm/h): 40 (VAL) and 94 (TEST) gauge minutes above its ceiling.
+
+**Readings (the only claims; X − ours, 90 % interval).**
+
+| metric | VAL | TEST |
+|---|---|---|
+| M1 false rain (mm/window) — ours 0.137 / 0.214 | ours better than Schleiss b and no WAA, and no memory (VAL); tie with Pastorek b; **Part 1 (≤ 40 mm/h) better than ours** | ours better than Schleiss b and no WAA; tie with Pastorek b and no memory; **Part 1 (≤ 40 mm/h) better than ours** |
+| M1 share of bins > 0.1 mm/h | ours better than Pastorek b, no memory, no WAA; tie with Schleiss b; Part 1 better than ours | ours better than Pastorek b, no memory, no WAA; Schleiss b and Part 1 better than ours |
+| M2 median |relative bias| — ours 1.39 / 1.13 | ours better than Schleiss b and no WAA; Pastorek b, Part 1 and no memory better than ours | the same |
+| M3 RMSE 1-5 mm/h | ours better than Schleiss b, no WAA; Pastorek b, Part 1, no memory better than ours | ours better than Schleiss b, no WAA; Pastorek b, Part 1 better; tie no memory |
+| M3 RMSE > 5 mm/h | ours better than no WAA only; Schleiss b, Pastorek b, Part 1 better; tie no memory | ours better than no WAA; Pastorek b, Part 1 better; tie Schleiss b, no memory |
+| M3 0.1-1 mm/h | empty (gauge step 1.2 mm/h in 5 min) | empty |
+
+Reading in words: inverted to rain, our equation overestimates the event totals of short-range gauge links (pooled
++141 % VAL, +115 % TEST) and has more false rain after rain than the Part 1 equation; it beats Schleiss b and the
+no-WAA recipe everywhere, and is tied with or worse than Pastorek b and the no-memory recipe. The raw radar (context,
+no reading) has the least false rain (0.13 / 0.06 mm per window). The information line (without the 34 / 28 link-events
+with a gauge minute above 40 mm/h) changes no ordering. M4 (information): ours 0.0056 / 0.0070 mm per dry bin.

@@ -1,0 +1,15 @@
+model,link-events,pooled relative bias [90 %],median |relative bias| [90 %],reading (median |bias|),set
+ours,311,"1.408 [1.195, 1.736]","1.385 [1.126, 1.657]",-,VAL
+Schleiss b,311,"2.060 [1.693, 2.653]","1.773 [1.461, 2.217]",ours better than Schleiss b,VAL
+Pastorek b,311,"0.606 [0.490, 0.719]","0.576 [0.453, 0.707]",Pastorek b better than ours,VAL
+Part 1 equation (retrieves at most 40 mm/h),311,"0.703 [0.576, 0.858]","0.702 [0.587, 0.790]",Part 1 equation (retrieves at most 40 mm/h) better than ours,VAL
+no WAA,311,"6.241 [5.578, 6.921]","4.826 [4.296, 5.630]",ours better than no WAA,VAL
+no memory,311,"0.942 [0.764, 1.159]","0.820 [0.693, 1.142]",no memory better than ours,VAL
+"radar (raw, context)",311,"0.622 [0.241, 0.926]","0.693 [0.503, 0.964]","context, no reading",VAL
+ours,309,"1.148 [0.615, 1.620]","1.133 [0.634, 1.816]",-,TEST
+Schleiss b,309,"1.859 [1.091, 2.648]","1.597 [0.848, 2.510]",ours better than Schleiss b,TEST
+Pastorek b,309,"0.821 [0.447, 1.078]","0.794 [0.513, 1.072]",Pastorek b better than ours,TEST
+Part 1 equation (retrieves at most 40 mm/h),309,"0.792 [0.509, 1.112]","0.861 [0.581, 1.282]",Part 1 equation (retrieves at most 40 mm/h) better than ours,TEST
+no WAA,309,"5.837 [4.966, 7.540]","4.374 [3.337, 5.474]",ours better than no WAA,TEST
+no memory,309,"0.989 [0.459, 1.265]","0.915 [0.566, 1.441]",no memory better than ours,TEST
+"radar (raw, context)",309,"-0.200 [-0.469, -0.079]","0.314 [0.151, 0.580]","context, no reading",TEST

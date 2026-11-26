@@ -1,0 +1,15 @@
+model,windows,events,false rain per window (mm) [90 %],share of bins > 0.1 mm/h [90 %],reading (mm),reading (share),set
+ours,1117,12,"0.137 [0.104, 0.174]","0.204 [0.131, 0.278]",-,-,VAL
+Schleiss b,1117,12,"0.196 [0.161, 0.247]","0.178 [0.154, 0.206]",ours better than Schleiss b,tie,VAL
+Pastorek b,1117,12,"0.131 [0.096, 0.173]","0.251 [0.184, 0.324]",tie,ours better than Pastorek b,VAL
+Part 1 equation (retrieves at most 40 mm/h),1117,12,"0.100 [0.071, 0.138]","0.175 [0.115, 0.242]",Part 1 equation (retrieves at most 40 mm/h) better than ours,Part 1 equation (retrieves at most 40 mm/h) better than ours,VAL
+no WAA,1117,12,"1.023 [0.821, 1.263]","0.600 [0.519, 0.682]",ours better than no WAA,ours better than no WAA,VAL
+no memory,1117,12,"0.149 [0.113, 0.194]","0.259 [0.184, 0.341]",ours better than no memory,ours better than no memory,VAL
+"radar (raw, context)",1117,12,"0.132 [0.078, 0.188]","0.163 [0.116, 0.206]","context, no reading","context, no reading",VAL
+ours,1136,12,"0.214 [0.160, 0.278]","0.280 [0.209, 0.342]",-,-,TEST
+Schleiss b,1136,12,"0.300 [0.214, 0.388]","0.234 [0.196, 0.269]",ours better than Schleiss b,Schleiss b better than ours,TEST
+Pastorek b,1136,12,"0.207 [0.151, 0.269]","0.338 [0.263, 0.402]",tie,ours better than Pastorek b,TEST
+Part 1 equation (retrieves at most 40 mm/h),1136,12,"0.156 [0.108, 0.220]","0.228 [0.165, 0.294]",Part 1 equation (retrieves at most 40 mm/h) better than ours,Part 1 equation (retrieves at most 40 mm/h) better than ours,TEST
+no WAA,1136,12,"1.351 [1.073, 1.611]","0.649 [0.580, 0.704]",ours better than no WAA,ours better than no WAA,TEST
+no memory,1136,12,"0.214 [0.161, 0.271]","0.339 [0.263, 0.404]",tie,ours better than no memory,TEST
+"radar (raw, context)",1136,12,"0.060 [0.025, 0.093]","0.119 [0.054, 0.173]","context, no reading","context, no reading",TEST
