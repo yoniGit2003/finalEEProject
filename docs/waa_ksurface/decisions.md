@@ -3449,3 +3449,23 @@ y = g(40) exactly there; it only counts the minutes where rounding put y above g
 for example: (a) keep Part 1 with its ceiling and report it as retrieving at most 40 mm/h, (b) drop Part 1 from the
 comparison, or (c) score the fake check on min(true, 40) for Part 1 only. Any of these is a rule change, to be logged
 before Step 2.
+
+### Rule change after Step 1: Part 1's fake check against min(true, 40 mm/h) (2026-11-26, the user's decision (a) + (c), logged before Step 2; VAL and TEST still not loaded)
+
+**Reason.** The fake check must test the inversion, not the model's valid range. Part 1's 40 mm/h ceiling is a property of
+the model (its file holds F and P constant above 40 mm/h), and Part 1 stays in the comparison with it.
+
+1. **Part 1's fake check is scored against min(true, 40 mm/h)** (totals and 5-min rates), with the same events, link-events
+   and thresholds (2 %, 0.1 mm/h). It is rerun for Part 1 only; the other five models keep their Step 1 results (PASS).
+   PASS → Step 2 as pre-registered; FAIL → STOP.
+2. **In the report, every Part 1 number carries "retrieves at most 40 mm/h"** (the model is labelled "Part 1 equation
+   (retrieves at most 40 mm/h)" in every table and figure of the comparison).
+3. **One INFORMATION line, no reading and no claim:** M2 and M3 recomputed, for every model, without the link-events that
+   have any gauge minute above 40 mm/h (in their window). The readings come only from the main metrics.
+4. **The clipped-minutes counter is fixed.** It counted the minutes with y above g(R_hi). That misses the minutes above the
+   ceiling, because there y = g(R_hi) exactly (14 counted, 390 true). It now counts the minutes whose TRUE rain is above
+   R_hi: in the fake check the true rain; on VAL / TEST the gauge's 1-min rate (the only truth there), on the minutes the
+   model retrieves. Reported per model and set; it is information only.
+5. Before Step 2, `compare.py --dryrun-train` runs the whole Step 2-3 path on TRAIN, written to the scratch cache only
+   (not a result); its number of scored link-events is reported. Then Step 2 and Step 3 run on VAL and TEST as
+   pre-registered.
