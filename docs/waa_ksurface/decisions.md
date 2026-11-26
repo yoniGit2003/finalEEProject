@@ -3338,3 +3338,86 @@ events floor), with the number of the 20 replicates in which the class was estim
 
 **Verdict: the gate (5-10 and 10-20 pass with the (ii) label) FAILS → STOP.** Steps 3-5 are not run; P heavy is not
 estimated on real data; the k-surface result is not touched. Verdict (a) stands.
+
+## Rain comparison on OpenMRG: every frozen model inverted to rain, against the City gauges (2026-11-26, written and committed before any VAL or TEST data is loaded)
+
+**Disclosure (also pasted at the top of the report).** VAL has been read by this branch (Block B, twice: Deviation 16) and
+TEST twice (Part 1's S8, then this branch's final TEST read). This comparison reads both again, after the attenuation
+verdicts are known. **It is therefore not a blind test.** It is protected only by: frozen models, no refitting, and the
+rules below, written and committed before any VAL or TEST data is loaded (commit "rain_cmp: rules frozen").
+
+**Question.** When every frozen model is run backwards (attenuation → rain), which retrieves rain closer to the City
+gauges, and above all which makes less false rain after the rain has stopped?
+
+**Models (nothing refitted; the files t_test.py used).** Ours: `a8_equation_frozen.json` through the `ksurf` step (K0
+wetting, K1 drying, lag 0) with the measured F, P curves of `fp.measured()` (E4 cells). The Part 1 equation: its file
+(`waa_equation_final.json`, `WAAEquation`, default grid, lag 1 min, its a_link per link). Schleiss b and Pastorek b:
+Part 1's stored TRAIN fits (the `literature_s8c` fits file; amplitude per band, shape, c_band, a_link per link, lag 1 min,
+Schleiss wet flag R > 0.1 mm/h). No WAA and no memory: `b_val_recipes.json` (lag 0). Before Step 2 the run checks the
+SHA-256 of every model file against `t_test_freeze.json`; a change is a STOP.
+
+### Step 1: the inversion (code + fake check; TRAIN only, no VAL / TEST)
+
+- **Per minute, per model**, W carried from minute to minute exactly as in the forward model, W = 0 (every store) at the
+  start of the link-event window. Given y = the measured A − c of the minute, the retrieved R is the smallest R in
+  [0, R_hi] with g(R) = W_new(R) + L·P(R) ≥ y (bisection, 60 halvings: the root where g crosses y, and the generalized
+  inverse where g is flat or jumps: Schleiss at its 0.1 mm/h wet flag, flat pieces of the PAVA curves). If y ≤ g(0):
+  R = 0 and W follows the model with R = 0. W_new is then computed with the retrieved R. Each model uses its own F, P,
+  path law, band and a_link.
+- **R_hi** = 200 mm/h for every model except the Part 1 equation: 40 mm/h, because its file holds F and P constant above
+  40 mm/h (its stated valid range), so g is flat there and nothing above 40 can be retrieved. If y > g(R_hi), R = R_hi
+  and the minute is counted as "clipped" (reported per model).
+- **Lag.** For the lag-1 models (Part 1, Schleiss, Pastorek) the A − c of minute t answers the rain of minute t − 1: the
+  equation of minute t gives R(t − 1). The rain of the window's last minute is therefore not retrieved (missing).
+- **Input.** The 1-min A − c of the data layer (`y1`, the TSL − RSL mean of the minute − baseline) minus c: **1-min is
+  used** (the dataset has it). A missing minute takes the 5-min value of its bin if that bin is valid; if the bin is not
+  valid, the minute steps the model with R = 0 and its retrieved R is missing.
+- **Retrieved 5-min rate** = mean of the retrieved minutes of the bin; missing if fewer than 3 of the 5 are retrieved.
+- **Forward code check (TRAIN, before the fake check).** Each model's per-minute step, run forward with the radar / g_e
+  input, reproduces the official forward code (ours `ksurf.Model.simulate`, `b_val.part1_predict`, `b_val.lit_predict`,
+  `b_val.recipe_predict`) on the TRAIN gauge link-events to 1e-9 dB (5-min means). Else STOP.
+- **Fake check.** The 5 TRAIN events: drawn with seed 4700 (`numpy.random.default_rng(4700).choice`, without replacement,
+  from the sorted event ids) among the TRAIN events that have at least one link-event of Step 2's kind (28 / 38 GHz, TRAIN
+  link with a stored a_link, City gauge within 1 km) with a gauge total ≥ 1 mm. All such link-events of these events are
+  used. For each model: A − c = the model's own forward run from the real 1-min gauge rain (missing gauge minutes = 0; the
+  lag-1 models read the gauge of the minute before the window), no noise, then inverted. **PASS** if, for every model,
+  every link-event with a gauge total ≥ 1 mm has |retrieved total / true total − 1| ≤ 2 %, and the largest
+  |retrieved − true| 5-min rate over all bins is < 0.1 mm/h (totals and bins over the minutes the model retrieves).
+  Else STOP. Stated before the run: a gauge minute above 40 mm/h makes the Part 1 equation fail this check by its own
+  valid range (above); that is a STOP as written, reported, and the user decides.
+
+### Step 2: the real comparison (VAL and TEST, reported separately)
+
+- **Data.** Each set is built once by the Part 1 builder as Block B / t_test did: VAL = `build_dataset(event_split="val")`
+  with the default baselines; TEST = `build_dataset(event_split="test", link_split="train", baselines=test_s8_baselines.csv)`;
+  links of all lengths; 28 and 38 GHz; TRAIN links only, with a stored a_link for every Part 1 model (the Block B drop
+  rule; the never-fitted TEST links are not used). Kept: link-events whose link has a City gauge within 1 km of the path
+  (the data-layer pairing `link_gauge_matches`, network "city", `distance_to_path_m` ≤ 1000, nearest gauge). Reference:
+  that gauge's 1-min rate, as a 5-min mean (missing if any minute is missing). The same link-events and bins for every
+  model. Reported: links, link-events, events per set.
+- **Scored bins**: gauge valid and every model's retrieved 5-min rate valid (the same bins for all models).
+- **M1 false rain after rain (the main metric).** A post-rain window = the 12 bins (60 min) after a scored bin with
+  gauge > 0, when all 12 are scored and have gauge = 0. Per window: the retrieved total (mm, Σ R·5/60) and the bins with
+  R > 0.1 mm/h. Pooled: the mean total per window (mm) and the share of bins > 0.1 mm/h over all windows.
+- **M2 event totals.** Per link-event with a gauge total ≥ 1 mm over its scored bins: relative bias = model total / gauge
+  total − 1. Pooled: Σ model / Σ gauge − 1 over these link-events; and the median |relative bias|.
+- **M3 rain rate.** RMSE (mm/h) of the 5-min rate over the scored bins with gauge rate in 0.1-1, 1-5, > 5 mm/h (classes
+  by the GAUGE only).
+- **M4 (information only).** Bins whose gauge is 0 in every minute from 2 h before to 2 h after (all valid and inside the
+  stored gauge record): retrieved total (mm) and number of bins. No reading.
+- **Bootstrap.** Paired event bootstrap, 1000 draws, seed 4700, events drawn with replacement within each set, the same
+  draws for every model and metric; 90 % interval = 5-95 %. **Reading**: "ours better than X" only if the 90 % interval
+  of (X − ours) excludes zero in ours' favour (M1 mean total, M1 share, M2 median |bias|, M3 RMSE: lower is better);
+  "X better than ours" if it excludes zero the other way; otherwise "tie". No other claim. M2's pooled relative bias is
+  reported with its interval, without a reading.
+- **Radar (context only).** The raw radar path mean (5-min `r5`, NOT divided by g_e) against the same gauges in the same
+  bins: M1-M4 with intervals, no reading.
+
+### Step 3: figures
+
+One figure: M1 (mean false rain per window, 90 % interval) per model, VAL and TEST side by side, the radar marked as
+context. One example: the TEST link-event with L < 1 km with the largest gauge total: gauge, raw radar and each model's
+retrieved rain over time.
+
+Code `research/waa_ksurface/rain_cmp/`, outputs `research/waa_ksurface/outputs/rain_cmp/`. VAL and TEST are loaded only
+by `python -m research.waa_ksurface.rain_cmp.compare --real`, once; the run saves every retrieval before any metric.
