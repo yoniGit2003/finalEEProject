@@ -26,3 +26,10 @@ FR_CHOICE = TABLES / "fake_recovery_choice.csv"       # per class: the chosen L_
 FR_CHECK = TABLES / "fake_recovery_code_check.csv"   # replicate 0 with the TRUE rain as radar (code check, disclosed)
 FR_FIGURE = FIGURES / "fake_recovery_error_vs_length" # .png / .pdf
 FR_REPORT = REPORTS / "fake_recovery.md"
+
+# ---- Step 2 rerun with the candidate (ii) label (fake_recovery_ii.py) ----
+FR2_RUNS = TABLES / "fake_recovery_ii_runs.csv"       # every replicate, label, F shift, L_min and class: P_hat, truth, error
+FR2_SUMMARY = TABLES / "fake_recovery_ii_summary.csv" # per label, F shift, L_min and class: median error, pass
+FR2_CHOICE = TABLES / "fake_recovery_ii_choice.csv"   # per label and class: the chosen L_min, pass
+FR2_COMPARE = TABLES / "fake_recovery_ii_compare.csv" # per class and shift at L >= 3 km: own / (ii) / true error, share removed
+FR2_REPORT = REPORTS / "fake_recovery_ii.md"

@@ -94,12 +94,13 @@ def huber_loc(v, w, k=1.345, iterations=50):
     return float(mu)
 
 
-def link_event_values(st, y5c, W5, R5, scored, band, rc):
+def link_event_values(st, y5c, W5, R5, scored, band, rc, cls=None):
     """Per (link-event, rain class) of one band: the median of p = (A - c - W5) / L over its scored bins in the class and
-    the mean R5 of those bins. Returns a DataFrame (le, cls, p, R, L, event, cml_id, f)."""
+    the mean R5 of those bins. cls = the class of every bin (-1 = not used); default: the class of R5 itself (the first
+    run). Returns a DataFrame (le, cls, p, R, L, event, cml_id, f)."""
     le = st["le"]
     b = st["bin_le"]
-    cls = class_of(R5, rc)
+    cls = class_of(R5, rc) if cls is None else cls
     m = scored & (cls >= 0) & (le.band_name.to_numpy()[b] == band)
     L = st["L"][b[m]]
     t = pd.DataFrame({"le": b[m], "cls": cls[m], "p": (y5c[m] - W5[m]) / L, "R": R5[m]})

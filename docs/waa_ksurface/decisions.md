@@ -3267,3 +3267,74 @@ heavy-only reading (5-10, 10-20, ≥ 20) also fails.
 not estimated on real data, and the k-surface result is not touched. What could make it viable needs a new rule (the
 user's decision, not made here): a correction for the radar errors-in-variables bias (e.g. deconvolution against the
 fake world, as candidate (iii) of E2), or classes chosen by something independent of the link's own radar error.
+
+## P heavy (ii): rerun of Step 2 with the candidate (ii) label (2026-11-26, written before any code is run)
+
+**Why.** The first run (commit 2a81331) failed Step 2: bins chosen by the link's own radar value pick up its radar error,
+and heavy-rain P came out 17-22 % low. Candidate (ii) of E2 (adopted in T3, used in E4) chooses bins by a label whose error
+does not depend on the link.
+
+**The one change.** The rain class of each 5 min bin is chosen by the (ii) label exactly as E4 used it
+(`candidates.instrument` / `e4_remeasure.measure`): Z = `fakeworld.area_mean` of the radar rain over all learning
+link-events of the event at that time (all 4 563 link-events, 28 and 38 GHz, as in E4), the same for every link; the bin
+needs Z inside a class AND steady by Z under the adopted rule R2 (each of the 30 min before within [Z / 1.5, Z · 1.5];
+`ltest._steady`). Disclosure: the steadiness is part of the (ii) label as E4 defined it ("class and steadiness by Z"), so it
+is included; the first run had no steadiness. To separate the two, (ii) without steadiness is reported for information
+(not gating).
+
+**Kept as in the first run.** 28 GHz only, links ≥ 3 km (L_min 3-6 km rule), TRAIN learning set, the same fake world
+(same seeds 9700 + rep, so the same replicates), P_true = 0.8 × ITU, frozen-equation W from the radar with F shifted
+−0.5 / +0.5 dB above 1 mm/h, the same classes, the same estimator (median of (A − c − W) / L per link-event, Huber over
+link-events), the cell placed at the links' own radar rain (as E4: "the cell sits at the mean of the links' own rain"),
+the floor of 5 links / 5 events, the 20 % rule per class.
+
+**Reference.** The same with the true rain as label: each link's own true 5 min rain, class and R2 steadiness (the same
+rule, perfect input); W and the cell placement still from the radar. Also for information: true label without
+steadiness.
+
+**Reproduction check.** The own-radar label is recomputed in the same replicates. Its medians must equal the committed
+first-run table (`fake_recovery_summary.csv`) to 1e-9; if not, STOP and report.
+
+**Rule (dated 2026-11-26).** A class passes as in the first run (smallest L_min in 3-6 km at which it is estimated in at
+least 10 of 20 replicates and the median error is within 20 % at both shifts). **If 5-10 AND 10-20 mm/h pass with the
+(ii) label: run Steps 3-5 of the original P heavy prompt as written. If not: STOP**, and report per class and shift the
+errors with the own-radar, (ii) and true-rain labels and the share of the bias that (ii) removed,
+(e_own − e_ii) / (e_own − e_true) at L ≥ 3 km.
+
+**Known limit, stated before the run.** Z still carries the event-scale part of the T1 radar error (sd 0.45, shared by
+all links of an event), and so does the link's own radar rain at which the cell is placed. (ii) removes the link's own
+part of the error, not the event part.
+
+Script `p_heavy/fake_recovery_ii.py`; tables `fake_recovery_ii_*.csv`; report `fake_recovery_ii.md`.
+
+#### Result of P heavy (ii) (run 2026-11-26 17:35-17:47, 20 replicates; report `p_heavy/reports/fake_recovery_ii.md`, log `fake_recovery_ii_terminal.log`)
+
+No smoke run was made before the full run. **Reproduction check: OK** (the own-radar label gives the committed first-run
+medians exactly, largest difference 0).
+
+**Median error, 28 GHz, L ≥ 3 km, F −0.5 / +0.5 dB (F 0 in brackets); "n/e" = not estimated (below the 5 links / 5
+events floor), with the number of the 20 replicates in which the class was estimated.**
+
+| class (mm/h) | own radar (first run) | (ii) label | true-rain label (R2) | true-rain label, no steadiness (info) |
+|---|---|---|---|---|
+| 1-2 | +51 / −8 (+21) % | +57 / −7 (+24) % | +66 / −23 (+21) % | +54 / +0 (+27) % |
+| 2-5 | +33 / −5 (+14) % | +31 / −21 (+5) % | +44 / −14 (+15) % | +43 / +2 (+22) % |
+| 5-10 | +6 / −16 (−5) % | −13 / −43 (−28) %, estimated in 2 / 20 | +48 / +13 (+31) % | +34 / +9 (+21) % |
+| 10-20 | −11 / −23 (−17) % | n/e (0 / 20; median 0.5 events) | n/e (0 / 20) | +21 / +8 (+14) % |
+| ≥ 20 | −19 / −25 (−22) % | n/e (0 / 20; no bins) | n/e (0 / 20) | +17 / +11 (+14) % |
+
+(ii) without steadiness (info): 5-10 estimated in 13 / 20 (−27 / −52 %), 10-20 and ≥ 20 never.
+
+**Reading.**
+- The (ii) label cannot see heavy rain. Z is the mean over all link-events of the event, i.e. over the whole network;
+  local convective cores are averaged away, so Z reaches 10 mm/h in at most 2 events (median R_cell of the few bins
+  10.0 mm/h) and never 20 mm/h. The R2 steadiness (±50 % for 30 min) removes most of what is left: even the TRUE rain is
+  that steady above 10 mm/h in only 2 events. E4 had the same limit (no 5-10 cell judged in T3).
+- So the share of the bias removed by (ii) cannot be computed for 10-20 and ≥ 20 mm/h: there is no (ii) estimate. At
+  5-10 mm/h the (ii) estimate exists in 2 of 20 replicates and is further from the truth than the first run.
+- Information, not gating: with a perfect label and no steadiness the heavy classes come out +8 to +21 % (high, not
+  low): the cell placed at the link's own radar rain and W driven by the radar push P up. The first run's −17 / −22 %
+  at 10-20 / ≥ 20 is therefore a selection bias of about −31 / −36 points partly cancelled by this +14 %.
+
+**Verdict: the gate (5-10 and 10-20 pass with the (ii) label) FAILS → STOP.** Steps 3-5 are not run; P heavy is not
+estimated on real data; the k-surface result is not touched. Verdict (a) stands.

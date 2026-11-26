@@ -1,0 +1,39 @@
+17:35:08 setting: 4563 link-events ({'28 GHz': 2899, '38 GHz': 1664}); rule R2 = {'t_pre_min': 30, 'q': 1.5}; 20 replicates
+17:35:48 replicate 1 / 20 done (47 s)
+17:36:24 replicate 2 / 20 done (83 s)
+17:37:01 replicate 3 / 20 done (120 s)
+17:37:38 replicate 4 / 20 done (157 s)
+17:38:10 replicate 5 / 20 done (189 s)
+17:38:45 replicate 6 / 20 done (224 s)
+17:39:21 replicate 7 / 20 done (260 s)
+17:39:55 replicate 8 / 20 done (295 s)
+17:40:31 replicate 9 / 20 done (330 s)
+17:41:09 replicate 10 / 20 done (368 s)
+17:41:51 replicate 11 / 20 done (410 s)
+17:42:30 replicate 12 / 20 done (450 s)
+17:43:07 replicate 13 / 20 done (486 s)
+17:43:42 replicate 14 / 20 done (521 s)
+17:44:18 replicate 15 / 20 done (557 s)
+17:44:55 replicate 16 / 20 done (594 s)
+17:45:31 replicate 17 / 20 done (630 s)
+17:46:06 replicate 18 / 20 done (666 s)
+17:46:43 replicate 19 / 20 done (702 s)
+17:47:19 replicate 20 / 20 done (738 s)
+17:47:21 reproduction: OK (max diff 0.0e+00); gate: FAIL
+label  cls   rain  shift_db     own      ii    true  ii_nost  true_nost  share_removed
+0        0    1-2      -0.5  0.5099  0.5711  0.6641   0.1439     0.5353         0.3968
+1        0    1-2       0.0  0.2083  0.2367  0.2100  -0.1175     0.2656        16.5979
+2        0    1-2       0.5 -0.0803 -0.0655 -0.2296  -0.3609     0.0021        -0.0991
+3        1    2-5      -0.5  0.3289  0.3068  0.4444   0.0751     0.4278        -0.1914
+4        1    2-5       0.0  0.1382  0.0482  0.1521  -0.1307     0.2237        -6.4447
+5        1    2-5       0.5 -0.0498 -0.2083 -0.1391  -0.3315     0.0246         1.7740
+6        2   5-10      -0.5  0.0572 -0.1309  0.4821  -0.2739     0.3434        -0.4426
+7        2   5-10       0.0 -0.0521 -0.2829  0.3079  -0.4028     0.2137        -0.6412
+8        2   5-10       0.5 -0.1569 -0.4346  0.1338  -0.5244     0.0887        -0.9551
+9        3  10-20      -0.5 -0.1109     NaN     NaN      NaN     0.2083            NaN
+10       3  10-20       0.0 -0.1709     NaN     NaN      NaN     0.1436            NaN
+11       3  10-20       0.5 -0.2299     NaN     NaN      NaN     0.0792            NaN
+12       4   >=20      -0.5 -0.1856     NaN     NaN      NaN     0.1741            NaN
+13       4   >=20       0.0 -0.2170     NaN     NaN      NaN     0.1445            NaN
+14       4   >=20       0.5 -0.2495     NaN     NaN      NaN     0.1129            NaN
+17:47:21 tables and report written
