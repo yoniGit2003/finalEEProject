@@ -81,6 +81,9 @@ can be interrupted: finished stages are skipped on the next run. `data/` is neve
    The scripts that fit many replicates (`a6_recovery`, `s*`, `a7_*`, `a8_name`, `w_cv`) start one subprocess per
    fit (`--one ...`) and save every finished fit in `research/.cache/waa_ksurface/` (not in git). A rerun reuses the
    saved fits, and `--report` only rewrites the report from them. The first run refits everything and takes hours.
+   `a8x_crosscheck` also needs the Bayesian Machine Scientist (bitbucket.org/rguimera/machine-scientist, commit
+   f4cf1e8), which is not in git: clone it into `research/.cache/waa_ksurface/a8x/bms` before running it.
+   PySR (the other tool of that check) installs Julia on first use.
    Each script writes to `research/waa_ksurface/outputs/{tables,figures,reports,products}` (and `outputs/p_heavy`,
    `outputs/rain_cmp`), with file names that start with the script name. Superseded scripts (`a3_*`, `lt.py`) are kept
    for the record: `research/waa_ksurface/outputs/SUPERSEDED.md`.
