@@ -3532,3 +3532,69 @@ With the file present (on `waa-ksurface`) every script behaves exactly as before
 figures and reports are kept unchanged: they are the record of what was run, with the Part 1 equation. A rerun on
 `ksurface` writes the same tables without the Part 1 rows (all other numbers are computed as before); `t_figures.py`
 plots from the committed `t_test` tables, which still hold the Part 1 rows.
+
+
+## Branch `ksurface`: Part 1 code and results removed (2026-12-02, the user's request; no science changed)
+
+Only on the branch `ksurface`; `main` and `waa-ksurface` are unchanged.
+
+**What k-surface uses of the six Part 1 modules** (traced function by function with a static call graph from every
+`research/waa_ksurface` import and attribute use, plus the import-time code of the kept modules, transitively):
+
+| Part 1 file | used pieces | by |
+|---|---|---|
+| `tails.py` | `itu_p838`, its table `_P838` | `waa_ksurface/p_heavy/common.py`; `system_id.truth_curves` |
+| `final_model.py` | `CFG`, `WA` (the loaded config and its `wet_antenna` section) | `literature_s8c` at import (`S = WA["literature_s8c"]`) |
+| `simulator.py`, `sindy.py`, `test_s8b.py`, `validation.py` | none | - |
+
+Taken literally ("every function of the kept files"), the list would also hold `predict`, `s6_models`, `Curves`,
+`b_models`, `ar1`, `quantize`, `sindy.select` / `refit` and the `validation` helpers. They are called only by Part 1
+functions inside the kept files that k-surface never runs. Decision: those functions are removed from the kept
+files, not moved:
+
+- `system_id.py`: `esindy`, `make_fake`, `fake_from_truth` (the Part 1 fake data, SINDy bagging) and `truth_curves`
+  (only `make_fake` called it); the imports of `sindy`, `simulator`, `tails` removed.
+- `event_factors.py`: `fake_obs` (Part 1 fake data); the `simulator` import removed.
+- `literature_s8c.py`: `main`, `fig_dry`, `fig_rmse`, `verdict`, `write_report` and the `__main__` block (the Part 1
+  comparison against the Part 1 equation). Kept: the Schleiss / Pastorek forward code that k-surface calls and the
+  TRAIN fit code (`inner`, `fit_model`) that made the stored fits k-surface reads. It is now a library.
+
+**`research/wet_antenna/_shared.py`** holds the used pieces, moved unchanged (source text copied by AST line range):
+`CFG`, `WA`, `_P838`, `itu_p838`. Imports pointed to it: `literature_s8c` (`WA`), `waa_ksurface/p_heavy/common.py`
+(`itu_p838`). Then `tails.py`, `simulator.py`, `sindy.py`, `final_model.py`, `test_s8b.py`, `validation.py` were
+deleted; their two entries in `research/steps.yaml` (`run_by_other_steps`) were removed.
+
+**Equivalence check, before deleting** (old module against `_shared`, same inputs): `itu_p838` on 3 232 synthetic
+(frequency, polarization) pairs (1-100 GHz, 8 spellings of the polarization) and on the 285 real TRAIN links of the
+release (their frequency and polarization): largest difference 0.0 (identical). `_P838`, `CFG` and `WA`: deep
+equality, identical. (`itu_p838` takes link properties, not attenuation, so the TRAIN links are its real input.)
+
+**Part 1 results that only checks read: removed.** Readers found by grep over the branch:
+
+- `final_s5a_length_test.csv`: only `a1_audit` (b), the A1b reproduction (diagnostic since the 2026-11-11 status note).
+  `a1_audit` now prints `A1b: SKIP` and goes on ((e) still uses the rebuilt fits).
+- `literature_s8c_rmse.csv`: only `b_val` recipes check (3) (the Part 1 wrappers reproduce Part 1's TRAIN RMSE).
+  It now logs `(skip) check (3)` and returns the other checks. (The committed `b_val_recipes.json` keeps its checks.)
+- `test_s8_freeze.json`: `a1_audit` (d) (lists the B0 / B2 caches: now a SKIPPED row), `a8_name.freeze` (would hash
+  it: now skipped when absent) and `b_val.check_freeze` (it is in `a8_block_b_freeze.json`).
+- `check_part1.py` reports every Part 1 file not shipped here as `SKIP`, not `FAIL`.
+
+Kept as inputs: `conditions_s4c_g_e.csv`, `test_s8_g_e.csv`, `test_s8_baselines.csv`, `literature_s8c_fits.json`.
+
+**The freeze checks.** `b_val.check_freeze` (used by `b_val` VAL / TEST, `t_test --test`, `rain_cmp.compare`) compares
+every file of a freeze record with its recorded hash. On this branch:
+
+1. a file of `paths.P1_NOT_SHIPPED` (the Part 1 equation, `test_s8_freeze.json`, the two removed tables) that is absent
+   is skipped with a log line (before: only the Part 1 equation);
+2. the guarded edits of this branch changed `b_val.py` and `t_test.py`, which `a8_block_b_freeze4.json` and
+   `t_test_freeze.json` hash, so those checks would have stopped with "a frozen file changed". New product
+   `outputs/products/ksurface_branch_hashes.json` holds, per edited file, the frozen hash (the `waa-ksurface` file,
+   asserted to be a hash a record holds) and the branch hash. A file passes only if the record holds the frozen hash
+   AND the file now has the branch hash; any other change is still reported. Written once after the last edit.
+   Result: records 1, 4 and `t_test_freeze.json` pass. Records 2 and 3 still report `b_val.py`, exactly as on
+   `waa-ksurface` (they hold the `b_val.py` of before the Deviation 16 fix and the later edits; not changed here).
+
+Not changed: any model, parameter, seed, threshold or committed output table, figure or report. Historical
+documents (`plan.md`, `block_b_prereg.md`) still name the removed files: they record what was planned and run.
+Checks after the change: every module imports (145, 0 failed), pipeline tests 131 passed / 1 skipped, k-surface
+tests 48 passed / 3 skipped (the Part 1 equation), boundary check OK.

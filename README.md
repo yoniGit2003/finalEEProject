@@ -126,38 +126,45 @@ data/                     NOT in git: raw/openmrg, work/openmrg, release/openmrg
 ## Inherited files
 
 These files come from the first WAA research (`research/wet_antenna/`, "Part 1"). They are here only because
-`research/waa_ksurface` imports or reads them at run time. They are unchanged.
+`research/waa_ksurface` imports or reads them at run time. On this branch the Part 1 code was cut to what k-surface
+runs (decisions.md, 2026-12-02, "Part 1 code and results removed"); nothing that k-surface computes changed.
 
 Code:
 
 - `research/wet_antenna/__init__.py`: makes the folder a package.
 - `research/wet_antenna/paths.py`: the locations of the Part 1 files (`research/waa_ksurface/paths.py` takes the inherited inputs from it).
+- `research/wet_antenna/_shared.py`: the only pieces of the removed Part 1 modules that are still used, moved unchanged: `itu_p838` and its table `_P838` (from `tails.py`; used by `p_heavy` and `system_id.truth_curves`), and `CFG`, `WA` (from `final_model.py`; the settings `literature_s8c` reads).
 - `research/wet_antenna/system_id.py`: the dataset builder (`build_dataset`, the offset `c` per link-event), `load_data` / `save_data` / `subset`, `PADM`, `merged_bands`. `data.py` uses it to rebuild TRAIN, and `t_test` / `rain_cmp` use it to build TEST.
 - `research/wet_antenna/event_factors.py`: `rescaled`, which divides the radar rain by the event's radar / gauge ratio g_e.
-- `research/wet_antenna/length_test.py`: the Part 1 length-test helpers (`steady_table`, `length_fits`, `huber_fit`, `link_ids`), used by `a1_audit` and `literature_s8c`.
-- `research/wet_antenna/literature_s8c.py`: the Schleiss and Pastorek forward code (`Set`, `schleiss_unit`, `pastorek_unit`, `S`, `LAG`), used for the comparison models in `b_val`, `w_cv` and `rain_cmp`.
-- `research/wet_antenna/tails.py`: `itu_p838` (ITU-R P.838 coefficients), imported by `system_id`.
-- `research/wet_antenna/simulator.py`: `ar1`, `quantize`, imported by `system_id` and `event_factors`.
-- `research/wet_antenna/sindy.py`: imported by `system_id` at module level.
-- `research/wet_antenna/final_model.py`, `test_s8b.py`, `validation.py`: imported by `literature_s8c` at module level. k-surface calls none of their functions.
+- `research/wet_antenna/length_test.py`: the Part 1 length-test helpers (`steady_table`, `length_fits`, `huber_fit`, `link_ids`), used by `a1_audit`, `lt` and `literature_s8c`.
+- `research/wet_antenna/literature_s8c.py`: a library here. The Schleiss and Pastorek forward code (`Set`, `schleiss_unit`, `pastorek_unit`, `S`, `LAG`), used for the comparison models in `b_val`, `t_test`, `w_cv` and `rain_cmp`, and the TRAIN fit code (`inner`, `fit_model`) that made the stored fits below.
 
-Data (read at run time):
+Data (inputs, read at run time):
 
-- `research/wet_antenna/outputs/tables/conditions_s4c_g_e.csv`: g_e per TRAIN / VAL event (`data.py`, `b_val`).
+- `research/wet_antenna/outputs/tables/conditions_s4c_g_e.csv`: g_e per TRAIN / VAL event, the radar / gauge factor of the rain input (`data.py`, `b_val`).
 - `research/wet_antenna/outputs/tables/test_s8_g_e.csv`: g_e per TEST event (`t_test`, `t_figures`).
-- `research/wet_antenna/outputs/products/test_s8_baselines.csv`: the TEST baselines (`t_test`, `rain_cmp.compare`).
-- `research/wet_antenna/outputs/products/literature_s8c_fits.json`: the stored Schleiss (a/b) and Pastorek (a/b) TRAIN fits, with a_link per link (`b_val`, `t_test`, `w_cv`, `rain_cmp`).
-- `research/wet_antenna/outputs/tables/literature_s8c_rmse.csv`: Part 1's own TRAIN RMSE, the code check of the Schleiss / Pastorek wrappers (`b_val --recipes`).
-- `research/wet_antenna/outputs/tables/final_s5a_length_test.csv`: the stored Part 1 length test that `a1_audit` reproduces.
-- `research/wet_antenna/outputs/products/test_s8_freeze.json`: the Part 1 freeze record, read by `a1_audit` and hashed in the Block B freeze (`check_freeze`).
+- `research/wet_antenna/outputs/products/test_s8_baselines.csv`: the baseline of every TEST (event, sub-link); A(t) on TEST is built from it (`t_test`, `rain_cmp.compare`).
+- `research/wet_antenna/outputs/products/literature_s8c_fits.json`: the stored Schleiss (a/b) and Pastorek (a/b) TRAIN fit parameters, with a_link per link: the literature comparison models (`b_val`, `t_test`, `w_cv`, `rain_cmp`).
+
+The g_e tables, the TEST baselines and the fits are also hashed in the freeze records (`a8_block_b_freeze.json`,
+`t_test_freeze.json`), so they must stay byte-identical.
 
 Also kept from the project: `research/__main__.py`, `research/steps.yaml` (baseline steps only) and
 `research/config.yaml`. These run the baseline, and the inherited code reads its settings from them.
 
-Not inherited, on purpose: the Part 1 equation (`waa_equation.py`, `waa_equation_final.json`,
-`waa_equation_reference.json`, `tests/test_waa_equation.py`) and every other Part 1 script, fit, table, figure,
-report and document. Because those files are absent, `check_part1` reports several of them as missing. That is expected.
+`research/waa_ksurface/outputs/products/ksurface_branch_hashes.json`: the hashes of `b_val.py` and `t_test.py` after
+the logged edits of this branch, so that the freeze checks before VAL / TEST accept exactly these edits and nothing else.
 
+Not on this branch, on purpose:
+
+- the Part 1 equation (`waa_equation.py`, `waa_equation_final.json`, `waa_equation_reference.json`,
+  `tests/test_waa_equation.py`): the scripts that compared against it skip it;
+- the Part 1 modules `tails.py`, `simulator.py`, `sindy.py`, `final_model.py`, `test_s8b.py`, `validation.py`
+  (what was still used is in `_shared.py`);
+- Part 1 results read only by checks: `final_s5a_length_test.csv` (`a1_audit` A1b reproduction: skipped),
+  `literature_s8c_rmse.csv` (`b_val` recipe code check (3): skipped), `test_s8_freeze.json` (`a1_audit` (d),
+  `a8_name.freeze`, `check_freeze`: skipped);
+- every other Part 1 script, fit, table, figure, report and document. `check_part1` lists the Part 1 files it looks for as SKIP when they are absent.
 ## License
 
 Code: MIT (`LICENSE`). OpenMRG data: CC BY-SA 4.0 (`pipeline/LICENSE-DATA.md`).

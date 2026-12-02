@@ -1,0 +1,15 @@
+{
+ "note": "ksurface branch only. b_val.check_freeze accepts these files when a record holds frozen_sha256 and the file now has branch_sha256; any other change is still reported. Hash rule: SHA-256 with CRLF replaced by LF.",
+ "files": {
+  "research/waa_ksurface/b_val.py": {
+   "frozen_sha256": "11d38bedf4b6d716b2d4915542e33d53c2f7470cd2226f10b510473f274e5479",
+   "branch_sha256": "fcdb8380c4bee059fb9d493b5025957ef537a11b837da48c87bee5678d0c9234",
+   "why": "the guarded skips of the ksurface branch (Part 1 equation absent; Part 1 results not shipped), docs/waa_ksurface/decisions.md, 2026-12-02; no model, parameter or number changed"
+  },
+  "research/waa_ksurface/t_test.py": {
+   "frozen_sha256": "714b85cfe8465b3727d99643af51804aecc8892063b91a72a30d3d9d197174a0",
+   "branch_sha256": "24175d50b4c66b0030f58ccab36be92fd2cdcda0513d2983f0b11838e5660f87",
+   "why": "the guarded skips of the ksurface branch (Part 1 equation absent; Part 1 results not shipped), docs/waa_ksurface/decisions.md, 2026-12-02; no model, parameter or number changed"
+  }
+ }
+}

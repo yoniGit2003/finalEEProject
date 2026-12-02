@@ -21,7 +21,6 @@ from research.common.config import load_config
 from research.wet_antenna import length_test as LTL
 from research.wet_antenna import paths as P
 from research.wet_antenna import system_id as sid
-from research.wet_antenna.simulator import ar1, quantize
 
 CFG = load_config()
 WA = CFG["wet_antenna"]
@@ -138,30 +137,6 @@ def estimate(G, lam, rng=None, boot=0):
         flat = tb.reshape(boot, -1).argmin(axis=1)
         out["boot_ik"], out["boot_ia"] = flat // na, flat % na
     return out
-
-
-def fake_obs(ev, truth1, rng, noise):
-    """Fake 5 min observations of one event: the noise of system_id.make_fake (white + AR(1) per sub-link, variance x 3,
-    0.3 dB quantization of the 10 s values, a true offset, the real missing minutes) and c by the data rule."""
-    De, le = ev.De, ev.le
-    f_var = np.sqrt(FK["noise_variance_factor"])
-    y1, c = np.full(len(De["y1"]), np.nan), np.zeros(len(le))
-    for e, r in enumerate(le.itertuples()):
-        n, o1 = De["le_n"][e], De["le_boff1"][e]
-        sw, ss, tn = noise.get(r.sublink_id, noise["median"])
-        off = rng.standard_normal() * (r.offset_std if np.isfinite(r.offset_std) else 0.0)
-        slow = np.repeat(ar1(rng.standard_normal(n), ss * f_var, tn, rng.standard_normal() * ss * f_var), 6) if ss > 0 else 0.0
-        x = np.repeat(truth1[o1:o1 + n], 6) + off + slow + sw * f_var * rng.standard_normal(n * 6)
-        obs = quantize(x, rng.uniform(0, FK["rsl_step_db"]), FK["rsl_step_db"]).reshape(n, 6).mean(axis=1)
-        obs[De["w1"][o1:o1 + n] == 0] = np.nan
-        y1[o1:o1 + n] = obs
-        pre = De["pre1"][o1:o1 + n] & np.isfinite(obs)
-        c[e] = float(np.median(obs[pre])) if pre.sum() >= S2["data"]["offset_min_minutes"] else 0.0
-    m5 = y1.reshape(-1, 5)
-    with np.errstate(all="ignore"):
-        y5 = np.where(np.isfinite(m5).sum(axis=1) >= 3, np.nanmean(m5, axis=1), np.nan)
-    w5 = (De["ok5"] & np.isfinite(y5)).astype(float)
-    return np.nan_to_num(y5), w5, c
 
 
 # =================================================================================================== radar / gauge, statistics

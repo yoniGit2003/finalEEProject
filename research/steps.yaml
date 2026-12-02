@@ -58,6 +58,4 @@ run_by_other_steps:
   research.baseline.validation.r1b_event_level: baseline_validation
   # ksurface branch: Part 1 libraries kept because research/waa_ksurface imports them (README.md, "Inherited files").
   # Their own main() reproduces Part 1 results and needs Part 1 files that are not on this branch: not a step here.
-  research.wet_antenna.sindy: inherited library (imported by system_id)
-  research.wet_antenna.test_s8b: inherited library (imported by literature_s8c)
   research.wet_antenna.literature_s8c: inherited library (Schleiss / Pastorek forward code)

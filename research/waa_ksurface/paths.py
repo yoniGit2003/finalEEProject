@@ -252,3 +252,9 @@ PS_COVARIATE = TABLES / "ps_shape_covariate.csv"                # the E4 line wi
 PS_FIGURE = FIGURES / "ps_shape_P"                              # .png / .pdf
 PS_REPORT = REPORTS / "ps_shape.md"
 PS_LOG = REPORTS / "ps_shape_terminal.log"
+
+# ---- branch `ksurface` (docs/waa_ksurface/decisions.md, 2026-12-02) ----------------------------------------------
+# Part 1 results that are not shipped on this branch: their readers (checks and diagnostics only) skip them when absent.
+P1_NOT_SHIPPED = (P1_EQUATION, P1_S8_FREEZE, P1_LENGTH_TEST, P1_LIT_RMSE)
+# The logged edits of hashed (frozen) files on this branch: frozen hash -> branch hash per file (b_val.check_freeze).
+BRANCH_HASHES = PRODUCTS / "ksurface_branch_hashes.json"

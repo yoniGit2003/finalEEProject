@@ -116,6 +116,10 @@ def stored_fits():
                      "content": f"every number of the equation, a_link of {len(eq['a_link']['per_link'])} links"})
     except Exception as e:
         rows.append({"model": "Part 1 equation", "path": rel(P.P1_EQUATION), "loads": False, "content": f"{type(e).__name__}: {e}"})
+    if not P.P1_S8_FREEZE.exists():                             # ksurface branch: the Part 1 freeze record is not shipped (decisions.md, 2026-12-02)
+        rows.append({"model": "no memory (B2 of S8), no WAA (B0 of S8)", "path": rel(P.P1_S8_FREEZE), "loads": False,
+                     "content": "SKIPPED: the Part 1 freeze record is not on this branch (Block B refits both as recipes, b_val)"})
+        return pd.DataFrame(rows)
     fr = json.loads(P.P1_S8_FREEZE.read_text(encoding="utf-8"))["comparison_fits"]
     for key, name in (("B2", "no memory (B2 of S8)"), ("B0", "no WAA (B0 of S8)")):
         f = P.REPO / fr[key]["file"]
@@ -139,13 +143,17 @@ def main():
     cmp_ = fits = None
     if ok_a:
         fits = pd.concat([length_test(D0, le, "V0"), length_test(D1, le, "V1")], ignore_index=True)
-        cmp_ = compare(fits)
-        save(cmp_.round(5), P.A1_LENGTH_CMP, index=False)
-        worst = float(np.nanmax(np.r_[cmp_.dI, cmp_.ds]))
-        ok_b = bool(len(cmp_) and cmp_[["dI", "ds"]].notna().all().all() and worst <= C["tolerance"])
-        print(f"A1b: {len(cmp_)} stored cells, largest |dI| {cmp_.dI.max():.5f} dB, largest |ds| {cmp_.ds.max():.5f} dB/km -> {'PASS' if ok_b else 'STOP'}", flush=True)
-        if not ok_b:
-            stop.append("A1b")
+        if not P.P1_LENGTH_TEST.exists():                       # ksurface branch: the stored Part 1 table is not shipped (decisions.md, 2026-12-02)
+            print(f"A1b: SKIP: {rel(P.P1_LENGTH_TEST)} (the stored Part 1 length test) is not on this branch; "
+                  "the reproduction check is skipped (diagnostic only, nothing builds on it)", flush=True)
+        else:
+            cmp_ = compare(fits)
+            save(cmp_.round(5), P.A1_LENGTH_CMP, index=False)
+            worst = float(np.nanmax(np.r_[cmp_.dI, cmp_.ds]))
+            ok_b = bool(len(cmp_) and cmp_[["dI", "ds"]].notna().all().all() and worst <= C["tolerance"])
+            print(f"A1b: {len(cmp_)} stored cells, largest |dI| {cmp_.dI.max():.5f} dB, largest |ds| {cmp_.ds.max():.5f} dB/km -> {'PASS' if ok_b else 'STOP'}", flush=True)
+            if not ok_b:
+                stop.append("A1b")
     # ---- (c) counts, (d) stored fits, (e) the 32 GHz rule
     tab, short_min = counts(D1, le)
     gs = gauge_set(le)

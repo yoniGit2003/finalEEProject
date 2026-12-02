@@ -50,15 +50,30 @@ def sha(path):
     return a8.sha256(path)                                      # line endings normalized to LF, as the step 8 freeze
 
 
+def branch_hashes():
+    """ksurface branch: {path: (frozen hash, branch hash)} of the logged edits of hashed files (decisions.md, 2026-12-02)."""
+    if not P.BRANCH_HASHES.exists():
+        return {}
+    return {k: (v["frozen_sha256"], v["branch_sha256"]) for k, v in json.loads(P.BRANCH_HASHES.read_text(encoding="utf-8"))["files"].items()}
+
+
 def check_freeze(record):
-    """Every file of a freeze record must have its recorded hash. Returns a list of mismatches."""
+    """Every file of a freeze record must have its recorded hash. Returns a list of mismatches.
+    ksurface branch (decisions.md, 2026-12-02): a Part 1 file that is not shipped (P.P1_NOT_SHIPPED) and is absent is
+    skipped; a file edited on this branch passes only if its recorded hash is the frozen one AND its hash now is the
+    branch hash written in P.BRANCH_HASHES (any other change is still a mismatch)."""
     rec = json.loads(record.read_text(encoding="utf-8"))
-    bad = []
+    bad, amended = [], branch_hashes()
+    gone = {p.resolve() for p in P.P1_NOT_SHIPPED}
     for name, v in rec["sha256"].items():
-        if not P1_EQ and (P.REPO / v["path"]).resolve() == P.P1_EQUATION.resolve():
-            log(f"   (skip) {v['path']}: the Part 1 equation is not on this branch, its hash is not checked")
+        f = P.REPO / v["path"]
+        if f.resolve() in gone and not f.exists():
+            log(f"   (skip) {v['path']}: a Part 1 file not on this branch, its hash is not checked")
             continue
-        h = sha(P.REPO / v["path"])
+        h = sha(f)
+        if h != v["sha256"] and amended.get(v["path"]) == (v["sha256"], h):
+            log(f"   (branch edit) {v['path']}: the logged ksurface edit ({P.BRANCH_HASHES.name}), accepted")
+            continue
         if h != v["sha256"]:
             bad.append(f"{name}: {v['path']} {h[:16]} != {v['sha256'][:16]}")
     return bad
@@ -215,6 +230,10 @@ def recipes_part():
     del S, prob, D
 
     # (3) the Part 1 wrappers reproduce Part 1's own TRAIN numbers (literature_s8c_rmse.csv, TRAIN, all / L < 1 km)
+    if not P.P1_LIT_RMSE.exists():                              # ksurface branch: a Part 1 result, not shipped (decisions.md, 2026-12-02)
+        log(f"   (skip) check (3): {rel(P.P1_LIT_RMSE)} is not on this branch; the Part 1 TRAIN RMSE is not reproduced")
+        out["ok"] = all(c["ok"] for c in out["checks"].values())
+        return out
     D0, D1, le, _, _ = data.train()
     tab = pd.read_csv(P.P1_LIT_RMSE)
     tab = tab[tab.set == "TRAIN"].set_index(["subset", "model"])

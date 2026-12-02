@@ -20,7 +20,16 @@ TAB = REPO / "data" / "work" / "openmrg" / "tables"
 REL = REPO / "data" / "release" / "openmrg_v1"
 
 
+# ksurface branch (docs/waa_ksurface/decisions.md, 2026-12-02): Part 1 files that are not shipped here. When absent they are
+# reported as SKIP, not FAIL: k-surface does not need them to run.
+NOT_SHIPPED = {WP.S5A_LENGTH, WP.S6_FUNNEL, WP.S6_LENGTHS, WP.S9_EQUATION, WP.S9_REFERENCE, WP.S8_FREEZE,
+               WP.MODULE / "waa_equation.py", WP.MODULE / "tests" / "test_waa_equation.py"}
+
+
 def try_(name, path, fn):
+    if path in NOT_SHIPPED and not path.exists():
+        print(f"SKIP | {name} | {path.relative_to(REPO)} | not on the ksurface branch (a Part 1 result, not needed to run k-surface)")
+        return
     try:
         info = fn(path)
         print(f"OK   | {name} | {path.relative_to(REPO) if isinstance(path, Path) else path} | {info}")

@@ -25,9 +25,6 @@ from numba import njit
 from scipy.optimize import minimize
 
 from research.wet_antenna import paths as PATHS
-from research.wet_antenna import sindy
-from research.wet_antenna.simulator import ar1, quantize
-from research.wet_antenna.tails import itu_p838
 
 PADM = 10                                                  # minutes of rain stored before and after every window (= the largest lag)
 MODELS = ["M0", "M1", "M2", "M3", "M4"]
@@ -1144,29 +1141,6 @@ def naming_terms(NM):
     return g, h
 
 
-def esindy(theta, y, wts, cfg, rng):
-    """Bagged sparse regression (E-SINDy) of samples y on the library columns theta, with the backward elimination of
-    sindy.py. Rows are weighted by wts (sqrt of the share); a bag = a bootstrap sample of the rows. For every lambda of
-    the grid: the selection frequency of each term over the bags, the terms kept (frequency >= keep_share), their
-    coefficients refitted on all rows and the relative weighted error. The pick: the formula with the fewest terms whose
-    error is within 10 % of the best error over the grid."""
-    sw = np.sqrt(wts / wts.sum())
-    G, b = theta * sw[:, None], y * sw
-    rows = []
-    for lam in cfg["lambda_grid"]:
-        hits = np.zeros(theta.shape[1])
-        for _ in range(cfg["bags"]):
-            ix = rng.integers(0, len(y), len(y))
-            hits += sindy.select(G[ix], b[ix], lam) != 0
-        keep = hits / cfg["bags"] >= cfg["keep_share"]
-        xi = sindy.refit(G, b, keep)
-        rows.append({"lambda": float(lam), "freq": hits / cfg["bags"], "keep": keep, "xi": xi,
-                     "terms": int(keep.sum()), "rel_error": float(np.linalg.norm(b - G @ xi) / max(np.linalg.norm(b), 1e-300))})
-    best = min(r["rel_error"] for r in rows)
-    ok = [r for r in rows if r["rel_error"] <= 1.1 * best and r["terms"] > 0] or rows
-    return rows, min(ok, key=lambda r: (r["terms"], r["rel_error"]))
-
-
 class Problem2n(Problem2):
     """M5n: M5 with the surfaces given by a named formula, g(R, W) = sum_i theta_i g_i(R, W) and h(W) = sum_j eta_j h_j(W)
     (the coefficients free; g is the formula at the knots with R > 0 and 0 at R = 0, bilinear in between, as M5).
@@ -1265,81 +1239,6 @@ def noise_table():
     noise = {s_: (r.sigma_white_db, r.sigma_slow_db, r.tau_noise_min) for s_, r in nz.iterrows()}
     noise["median"] = (float(nz.sigma_white_db.median()), float(nz.sigma_slow_db.median()), float(nz.tau_noise_min.median()))
     return noise
-
-
-def truth_curves(le, bands, FK):
-    """The truth of the fake data: F(R) (all bands) and the ITU-R P.838 power law per band (fake data only)."""
-    freq = le.groupby("band").frequency_ghz.median()
-    itu = {int(b): itu_p838(float(freq[b]), "v") for b in freq.index}
-    F = lambda r: FK["f_top_db"] * (1 - np.exp(-np.asarray(r, float) / FK["f_scale_mmh"]))   # noqa: E731
-    return F, itu
-
-
-def make_fake(D, le, spec, seed, noise, FK, t_ref_min, offset_min_minutes):
-    """A fake dataset on the link-events of D (rows of `le`): the truth `spec` (config `fake.truths`) driven by the
-    rain of D, observed with noise, quantization and an unknown offset; c by the same rule as the real data.
-    t_ref_min = model.drift.t_ref_min_before_rain, offset_min_minutes = data.offset_min_minutes."""
-    rng = np.random.default_rng(seed)
-    a = np.exp(rng.normal(0, FK["a_sd"], D["nl"]))
-    F, itu = truth_curves(le, D["bands"], FK)
-    y1, c = np.full(len(D["y1"]), np.nan), np.zeros(len(le))
-    f_var = np.sqrt(FK["noise_variance_factor"])
-    lag = spec["lag_min"]
-    for e, r in enumerate(le.itertuples()):
-        n, o1 = D["le_n"][e], D["le_boff1"][e]
-        rain = D["rain"][D["le_roff"][e] + PADM - lag:D["le_roff"][e] + PADM - lag + n]
-        u = a[D["le_link"][e]] * F(rain)
-        if spec["model"] in ("M4", "M4b"):
-            wv = simulate_stores(u, spec["phi"], spec["tau_f_wet"], spec["tau_f_dry"], spec["tau_s"])
-        else:
-            wv = simulate_stores(u, 1.0, spec["tau_wet"], spec["tau_dry"], 1.0)
-        truth_a = wv + r.L_km * itu[r.band][0] * np.power(rain, itu[r.band][1])
-        if spec.get("drift_sd_db_h"):
-            t0 = D["le_first"][e] * 5 - t_ref_min
-            truth_a = truth_a + rng.normal(0, spec["drift_sd_db_h"]) * (np.arange(n) - t0) / 60.0
-        sw, ss, tn = noise.get(r.sublink_id, noise["median"])
-        off = rng.standard_normal() * (r.offset_std if np.isfinite(r.offset_std) else 0.0)
-        slow = np.repeat(ar1(rng.standard_normal(n), ss * f_var, tn, rng.standard_normal() * ss * f_var), 6) if ss > 0 else 0.0
-        x = np.repeat(truth_a, 6) + off + slow + sw * f_var * rng.standard_normal(n * 6)
-        obs = quantize(x, rng.uniform(0, FK["rsl_step_db"]), FK["rsl_step_db"]).reshape(n, 6).mean(axis=1)
-        obs[D["w1"][o1:o1 + n] == 0] = np.nan                      # the real missing minutes
-        y1[o1:o1 + n] = obs
-        pre = D["pre1"][o1:o1 + n] & np.isfinite(obs)
-        c[e] = float(np.median(obs[pre])) if pre.sum() >= offset_min_minutes else 0.0
-    Fd = dict(D)
-    Fd["y1"], Fd["le_c"] = y1, c
-    m5 = y1.reshape(-1, 5)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", RuntimeWarning)
-        Fd["y5"] = np.where(np.isfinite(m5).sum(axis=1) >= 3, np.nanmean(m5, axis=1), np.nan)
-    return finish(Fd, D["bands"])
-
-
-def fake_from_truth(D, le, truth1, seed, noise, FK, offset_min_minutes):
-    """A fake dataset with a GIVEN 1 min truth of A (one value per minute of every window of D, c = 0), observed with the
-    noise of `make_fake` (white + AR(1) per sub-link, variance x FK.noise_variance_factor, quantization of the 10 s values,
-    a true offset, the real missing minutes); c by the data rule. Step S5a (truth = a model with data-learned curves)."""
-    rng = np.random.default_rng(seed)
-    y1, c = np.full(len(D["y1"]), np.nan), np.zeros(len(le))
-    f_var = np.sqrt(FK["noise_variance_factor"])
-    for e, r in enumerate(le.itertuples()):
-        n, o1 = D["le_n"][e], D["le_boff1"][e]
-        sw, ss, tn = noise.get(r.sublink_id, noise["median"])
-        off = rng.standard_normal() * (r.offset_std if np.isfinite(r.offset_std) else 0.0)
-        slow = np.repeat(ar1(rng.standard_normal(n), ss * f_var, tn, rng.standard_normal() * ss * f_var), 6) if ss > 0 else 0.0
-        x = np.repeat(truth1[o1:o1 + n], 6) + off + slow + sw * f_var * rng.standard_normal(n * 6)
-        obs = quantize(x, rng.uniform(0, FK["rsl_step_db"]), FK["rsl_step_db"]).reshape(n, 6).mean(axis=1)
-        obs[D["w1"][o1:o1 + n] == 0] = np.nan
-        y1[o1:o1 + n] = obs
-        pre = D["pre1"][o1:o1 + n] & np.isfinite(obs)
-        c[e] = float(np.median(obs[pre])) if pre.sum() >= offset_min_minutes else 0.0
-    Fd = dict(D)
-    Fd["y1"], Fd["le_c"] = y1, c
-    m5 = y1.reshape(-1, 5)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", RuntimeWarning)
-        Fd["y5"] = np.where(np.isfinite(m5).sum(axis=1) >= 3, np.nanmean(m5, axis=1), np.nan)
-    return finish(Fd, D["bands"])
 
 
 def fix_params(Pm, fixed):

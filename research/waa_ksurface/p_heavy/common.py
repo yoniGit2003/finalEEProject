@@ -5,7 +5,7 @@ import yaml
 
 from research.waa_ksurface import b_val as B, ksurf, w_cv as W
 from research.wet_antenna import system_id as sid
-from research.wet_antenna.tails import itu_p838
+from research.wet_antenna._shared import itu_p838
 from research.waa_ksurface.p_heavy import paths as P
 
 

@@ -458,6 +458,9 @@ def freeze():
              "model code: ksurf.py": P.MODULE / "ksurf.py", "model code: a8_forms.py": P.MODULE / "a8_forms.py", "model code: fp.py": P.MODULE / "fp.py"}
     if not P.WP.S9_EQUATION.exists():                           # ksurface branch: the Part 1 equation is not shipped (decisions.md, 2026-12-02)
         del files["competitor: the Part 1 equation, stored frozen fit (W3)"]
+    if not P.WP.S8_FREEZE.exists():                             # ksurface branch: the Part 1 freeze record is not shipped (decisions.md, 2026-12-02)
+        log(f"   (skip) {rel(P.WP.S8_FREEZE)}: the Part 1 freeze record is not on this branch, not hashed")
+        del files["competitor: the Part 1 freeze record (read only)"]
     out = {"date": time.strftime("%Y-%m-%d %H:%M:%S"), "sha256": {k: {"path": rel(v), "sha256": sha256(v)} for k, v in files.items()},
            "hash_rule": "SHA-256 of each file's bytes with CRLF replaced by LF", "VAL": "not opened", "TEST": "not opened"}
     save(json.dumps(out, indent=1) + "\n", P.B_FREEZE)
