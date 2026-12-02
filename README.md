@@ -40,6 +40,14 @@ conda activate cmlpipe
 `pip install -e "pipeline[dev,explorer,research]"`. On Windows with MKL, set `MKL_THREADING_LAYER=SEQUENTIAL` if a
 large matrix product crashes the process without a message.
 
+If conda fails with an SSL certificate error (often caused by antivirus HTTPS scanning), run the env creation with
+`CONDA_SSL_VERIFY=truststore`:
+
+```
+CONDA_SSL_VERIFY=truststore conda env create -f environment.yml                  # bash / Git Bash
+$env:CONDA_SSL_VERIFY = "truststore"; conda env create -f environment.yml        # PowerShell
+```
+
 ### Getting OpenMRG
 
 ```
