@@ -1,0 +1,44 @@
+﻿17:16:34 === path-law shape check started ===
+17:16:36 setting: 4563 link-events, 187 links, 14 events; rule R2; n_short 5
+17:16:36 === 1. fake storms (straight-line P, T1 error x m below 1 mm/h) ===
+17:16:41    replicate 1 / 20 done (0.1 min)
+17:16:45    replicate 2 / 20 done (0.2 min)
+17:16:50    replicate 3 / 20 done (0.3 min)
+17:16:54    replicate 4 / 20 done (0.3 min)
+17:16:58    replicate 5 / 20 done (0.4 min)
+17:17:03    replicate 6 / 20 done (0.5 min)
+17:17:08    replicate 7 / 20 done (0.6 min)
+17:17:13    replicate 8 / 20 done (0.6 min)
+17:17:17    replicate 9 / 20 done (0.7 min)
+17:17:22    replicate 10 / 20 done (0.8 min)
+17:17:27    replicate 11 / 20 done (0.9 min)
+17:17:31    replicate 12 / 20 done (1.0 min)
+17:17:41    replicate 13 / 20 done (1.1 min)
+17:17:53    replicate 14 / 20 done (1.3 min)
+17:18:04    replicate 15 / 20 done (1.5 min)
+17:18:14    replicate 16 / 20 done (1.7 min)
+17:18:24    replicate 17 / 20 done (1.8 min)
+17:18:34    replicate 18 / 20 done (2.0 min)
+17:18:43    replicate 19 / 20 done (2.2 min)
+17:18:52    replicate 20 / 20 done (2.3 min)
+17:18:52      m end  a_28 GHz  b_28 GHz  a_38 GHz  b_38 GHz  a_both_bands  b_both_bands reading
+0  1.0  hi     False      True     False     False         False         False      no
+1  1.0  lo     False      True     False     False         False         False      no
+2  1.5  hi     False      True     False     False         False         False      no
+3  1.5  lo     False      True     False     False         False         False      no
+4  2.0  hi     False      True     False     False         False         False      no
+5  2.0  lo     False      True     False     False         False         False      no
+17:18:52 === 2. antenna size ===
+17:19:06      band                          links    n  spearman   pearson  spearman_lo  spearman_hi  share_ends_differ  D_short_median  D_long_median                                  diameters
+0  28 GHz              length-test links  113  0.592576  0.630848     0.489971     0.674628           0.106195             0.3            0.3            0.3 m: 95; 0.45 m: 12; 0.6 m: 6
+1  28 GHz  all release links of the band  172  0.625781  0.702881          NaN          NaN                NaN             NaN            NaN                                        NaN
+2  38 GHz              length-test links   74  0.376717  0.398497     0.209303     0.507779           0.094595             0.3            0.3  0.2 m: 2; 0.25 m: 3; 0.3 m: 65; 0.45 m: 4
+3  38 GHz  all release links of the band  125  0.527046  0.639890          NaN          NaN                NaN             NaN            NaN                                        NaN
+17:19:28 E4 reproduced: largest |s - s_E4| = 3.64e-06 dB/km over 10 cells
+17:20:10      band  spearman  a_length_size_link              b_source  b_excess_shrinks  holds
+0  28 GHz  0.592576                True  same-diameter subset             False  False
+1  38 GHz  0.376717                True  same-diameter subset             False  False
+17:20:14 report: research/waa_ksurface/outputs/reports/ps_shape.md
+17:20:14 binning: not explained by radar binning: even at 2 times the T1 error below 1 mm/h the straight line is not bent into the measured shape
+17:20:14 antenna: not explained by antenna size: the diameter grows with the length, but with the diameter held fixed the low-end excess of P stays
+17:20:14 === path-law shape check ended (3.7 min) ===

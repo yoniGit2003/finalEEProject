@@ -1,0 +1,43 @@
+gauge class (mm/h),model,bins,events,RMSE (mm/h) [90 %],reading,set
+0.1-1,ours,0,0,"nan [nan, nan]",n/a (no bins),VAL
+0.1-1,Schleiss b,0,0,"nan [nan, nan]",n/a (no bins),VAL
+0.1-1,Pastorek b,0,0,"nan [nan, nan]",n/a (no bins),VAL
+0.1-1,Part 1 equation (retrieves at most 40 mm/h),0,0,"nan [nan, nan]",n/a (no bins),VAL
+0.1-1,no WAA,0,0,"nan [nan, nan]",n/a (no bins),VAL
+0.1-1,no memory,0,0,"nan [nan, nan]",n/a (no bins),VAL
+0.1-1,"radar (raw, context)",0,0,"nan [nan, nan]",n/a (no bins),VAL
+1-5,ours,4953,12,"4.38 [3.33, 5.68]",-,VAL
+1-5,Schleiss b,4953,12,"5.31 [4.14, 6.98]",ours better than Schleiss b,VAL
+1-5,Pastorek b,4953,12,"2.11 [1.82, 2.70]",Pastorek b better than ours,VAL
+1-5,Part 1 equation (retrieves at most 40 mm/h),4953,12,"2.57 [2.18, 3.23]",Part 1 equation (retrieves at most 40 mm/h) better than ours,VAL
+1-5,no WAA,4953,12,"11.42 [9.64, 14.14]",ours better than no WAA,VAL
+1-5,no memory,4953,12,"3.30 [2.56, 4.54]",no memory better than ours,VAL
+1-5,"radar (raw, context)",4953,12,"2.96 [2.33, 3.72]","context, no reading",VAL
+> 5,ours,438,7,"22.06 [11.84, 26.56]",-,VAL
+> 5,Schleiss b,438,7,"14.06 [9.43, 17.26]",Schleiss b better than ours,VAL
+> 5,Pastorek b,438,7,"10.32 [4.63, 12.65]",Pastorek b better than ours,VAL
+> 5,Part 1 equation (retrieves at most 40 mm/h),438,7,"7.55 [5.12, 8.80]",Part 1 equation (retrieves at most 40 mm/h) better than ours,VAL
+> 5,no WAA,438,7,"30.64 [22.06, 35.94]",ours better than no WAA,VAL
+> 5,no memory,438,7,"21.24 [9.57, 26.05]",tie,VAL
+> 5,"radar (raw, context)",438,7,"10.16 [7.15, 13.99]","context, no reading",VAL
+0.1-1,ours,0,0,"nan [nan, nan]",n/a (no bins),TEST
+0.1-1,Schleiss b,0,0,"nan [nan, nan]",n/a (no bins),TEST
+0.1-1,Pastorek b,0,0,"nan [nan, nan]",n/a (no bins),TEST
+0.1-1,Part 1 equation (retrieves at most 40 mm/h),0,0,"nan [nan, nan]",n/a (no bins),TEST
+0.1-1,no WAA,0,0,"nan [nan, nan]",n/a (no bins),TEST
+0.1-1,no memory,0,0,"nan [nan, nan]",n/a (no bins),TEST
+0.1-1,"radar (raw, context)",0,0,"nan [nan, nan]",n/a (no bins),TEST
+1-5,ours,10944,12,"3.34 [2.20, 4.07]",-,TEST
+1-5,Schleiss b,10944,12,"4.41 [2.70, 5.31]",ours better than Schleiss b,TEST
+1-5,Pastorek b,10944,12,"2.12 [1.45, 2.51]",Pastorek b better than ours,TEST
+1-5,Part 1 equation (retrieves at most 40 mm/h),10944,12,"2.23 [1.64, 2.57]",Part 1 equation (retrieves at most 40 mm/h) better than ours,TEST
+1-5,no WAA,10944,12,"12.38 [8.89, 14.47]",ours better than no WAA,TEST
+1-5,no memory,10944,12,"3.19 [1.67, 4.00]",tie,TEST
+1-5,"radar (raw, context)",10944,12,"1.58 [1.44, 1.69]","context, no reading",TEST
+> 5,ours,762,6,"9.95 [7.80, 15.89]",-,TEST
+> 5,Schleiss b,762,6,"8.93 [8.13, 12.67]",tie,TEST
+> 5,Pastorek b,762,6,"6.91 [6.02, 9.94]",Pastorek b better than ours,TEST
+> 5,Part 1 equation (retrieves at most 40 mm/h),762,6,"7.16 [6.13, 10.15]",Part 1 equation (retrieves at most 40 mm/h) better than ours,TEST
+> 5,no WAA,762,6,"22.42 [19.19, 30.06]",ours better than no WAA,TEST
+> 5,no memory,762,6,"10.75 [9.20, 14.51]",tie,TEST
+> 5,"radar (raw, context)",762,6,"8.24 [7.08, 12.90]","context, no reading",TEST

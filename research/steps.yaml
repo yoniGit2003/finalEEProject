@@ -1,0 +1,63 @@
+# Every research step, in the order to run them. The ONE list that `python -m research` runs and that
+# docs/REPRODUCE.md shows. When you add a script, add an entry here (then `python -m research docs`).
+#
+#   name      short name used on the command line:  python -m research run <name>
+#   module    what is run:  python -m <module> [args]      (always from the repository root)
+#   id        the step label used in docs/ROADMAP.md and in METHOD.md (wet antenna only): T0-T18 = the closed
+#             drying-tail exploration, S1-S5 = the reboot of 2026-10-13
+#   old_id    the number the step had before 2026-10-13 (reports and script docstrings still use it)
+#   what      one line: what the step does
+#   needs     release = the data release (pipeline/get_data.py); caches = the fit caches (pipeline/get_caches.py);
+#             pysr = the optional PySR package (Julia); earlier steps are always needed
+#   time      run time on our computer (with the caches, where a step has them)
+#   no_cache  run time without the fit caches (first run), only for steps that have them
+#   report    the report the step writes (its tables and figures are named after the script, in the same outputs/)
+
+steps:
+  # ------------------------------------------------------------------ baseline: A(t) = TSL - RSL - baseline
+  - name: baseline_sample_v1
+    module: research.baseline.run_sample
+    args: [v1]
+    what: "Baseline method v1 (two windows) on a sample of event x sub-link pairs; kept for comparison"
+    needs: [release]
+    time: "20 s"
+    report: research/baseline/outputs/reports/sample_two_window_summary.md
+  - name: baseline_validation
+    module: research.baseline.validation.run_all
+    what: "Validation of the baseline: fake events in dry weather, drying after rain, daily cycle, jumps (checks C1-C6, R1b)"
+    needs: [release]
+    time: "4 min"
+    report: research/baseline/outputs/reports/R1b_validation.md
+  - name: baseline_sample_v2
+    module: research.baseline.run_sample
+    what: "Baseline method v2 (pre-event window), the current method, on the same sample"
+    needs: [release]
+    time: "5 s"
+  - name: baseline_dew
+    module: research.baseline.make_dew_products
+    what: "Hourly dew risk and the list of dry-weather jumps (products the next steps read)"
+    needs: [release]
+    time: "3 s"
+  - name: baseline_table
+    module: research.baseline.make_baseline_table
+    what: "The frozen baseline v2: one baseline per event and sub-link, with its uncertainty"
+    needs: [release]
+    time: "40 s"
+
+  # ------------------------------------------------------------------ k-surface (research/waa_ksurface)
+  # Branch `ksurface`: the first WAA research (research/wet_antenna steps T0-S9) is not on this branch. The k-surface
+  # steps are run one by one, in the order of README.md (section "Run order"); they are not in this list.
+
+run_by_other_steps:
+  research.baseline.validation.c1_fake_events: baseline_validation
+  research.baseline.validation.c2_after_window: baseline_validation
+  research.baseline.validation.c3_daily_cycle: baseline_validation
+  research.baseline.validation.c4_jumps: baseline_validation
+  research.baseline.validation.c5_flagged: baseline_validation
+  research.baseline.validation.c6_sensitivity: baseline_validation
+  research.baseline.validation.r1b_event_level: baseline_validation
+  # ksurface branch: Part 1 libraries kept because research/waa_ksurface imports them (README.md, "Inherited files").
+  # Their own main() reproduces Part 1 results and needs Part 1 files that are not on this branch: not a step here.
+  research.wet_antenna.sindy: inherited library (imported by system_id)
+  research.wet_antenna.test_s8b: inherited library (imported by literature_s8c)
+  research.wet_antenna.literature_s8c: inherited library (Schleiss / Pastorek forward code)

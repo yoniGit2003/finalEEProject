@@ -1,0 +1,34 @@
+16:00:34 setting: 4563 link-events; 20 replicates
+16:00:52 replicate 1 / 20 done (21 s)
+16:01:24 replicate 2 / 20 done (52 s)
+16:01:46 replicate 3 / 20 done (74 s)
+16:02:02 replicate 4 / 20 done (91 s)
+16:02:25 replicate 5 / 20 done (113 s)
+16:02:46 replicate 6 / 20 done (134 s)
+16:03:07 replicate 7 / 20 done (155 s)
+16:03:22 replicate 8 / 20 done (171 s)
+16:03:37 replicate 9 / 20 done (185 s)
+16:03:51 replicate 10 / 20 done (200 s)
+16:04:06 replicate 11 / 20 done (215 s)
+16:04:28 replicate 12 / 20 done (237 s)
+16:04:49 replicate 13 / 20 done (257 s)
+16:05:05 replicate 14 / 20 done (274 s)
+16:05:20 replicate 15 / 20 done (288 s)
+16:05:33 replicate 16 / 20 done (301 s)
+16:05:48 replicate 17 / 20 done (317 s)
+16:06:03 replicate 18 / 20 done (332 s)
+16:06:17 replicate 19 / 20 done (346 s)
+16:06:30 replicate 20 / 20 done (359 s)
+16:06:44 rule: FAIL; heavy-only reading: fails
+Windows fatal exception: code 0xc06d007f
+
+Current thread 0x00006544 (most recent call first):
+  File "C:\Users\yonic\miniconda3\envs\cmlpipe\Lib\site-packages\matplotlib\bezier.py", line 310 in __call__
+  File "C:\Users\yonic\miniconda3\envs\cmlpipe\Lib\site-packages\matplotlib\axes\_base.py", line 2593 in _update_patch_limits
+  File "C:\Users\yonic\miniconda3\envs\cmlpipe\Lib\site-packages\matplotlib\axes\_base.py", line 2566 in add_patch
+  File "C:\Users\yonic\miniconda3\envs\cmlpipe\Lib\site-packages\matplotlib\axes\_axes.py", line 1043 in axhspan
+  File "C:\Users\yonic\PycharmProjects\finalEEProject\research\waa_ksurface\p_heavy\fake_recovery.py", line 130 in figure
+  File "C:\Users\yonic\PycharmProjects\finalEEProject\research\waa_ksurface\p_heavy\fake_recovery.py", line 198 in main
+  File "C:\Users\yonic\PycharmProjects\finalEEProject\research\waa_ksurface\p_heavy\fake_recovery.py", line 206 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main

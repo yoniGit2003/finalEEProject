@@ -1,0 +1,16 @@
+band,rain_class,minutes,links,events,rain,usable,heavy
+28 GHz,0,70420,51,14,1-2,True,False
+28 GHz,1,72420,51,14,2-5,True,False
+28 GHz,2,29120,51,13,5-10,True,True
+28 GHz,3,5945,49,12,10-20,True,True
+28 GHz,4,865,29,8,>=20,True,True
+32 GHz,0,6345,7,14,1-2,True,False
+32 GHz,1,4860,7,14,2-5,True,False
+32 GHz,2,1520,7,11,5-10,True,True
+32 GHz,3,140,3,8,10-20,False,True
+32 GHz,4,5,1,1,>=20,False,True
+38 GHz,0,5600,4,14,1-2,False,False
+38 GHz,1,5690,4,14,2-5,False,False
+38 GHz,2,2140,4,10,5-10,False,True
+38 GHz,3,565,4,7,10-20,False,True
+38 GHz,4,85,4,5,>=20,False,True

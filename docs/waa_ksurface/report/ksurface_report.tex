@@ -1,0 +1,134 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage[section]{placeins}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\definecolor{head}{RGB}{31,73,125}
+\titleformat{\section}{\color{head}\large\bfseries}{\thesection}{1em}{}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\hypersetup{pdftitle={Wet-antenna attenuation: a dynamic law learned from a measured steady state}}
+\begin{document}
+{\color{head}\LARGE\bfseries Wet-antenna attenuation on microwave links}\\[4pt]
+{\large A dynamic law learned from a measured steady state (the $k$-surface method)}
+\vspace{6pt}
+
+\section{Measured attenuation and the length test}
+For each storm and sub-link, the attenuation above the dry baseline, minus the offset $c$ measured before the rain, is written as
+\begin{equation}
+A(t)-c = W(t) + L\,P\big(R(t)\big),
+\end{equation}
+with $W$ the wet-antenna attenuation (WAA), $L$ the link length in km and $P(R)$ the path loss per km at rain rate $R$. We used OpenMRG (Gothenburg, summer 2015) \cite{openmrg} at 28 and 38\,GHz, and the 14 training storms whose radar rain could be scaled by the city gauges, $R=R_\mathrm{radar}/g_e$.
+
+We did not assume a rain law. The antenna part does not depend on $L$, the path part grows with it. In steady rain (30\,min within a factor of 1.5) we fitted, per band and rain class, a robust line $A-c=I+sL$ over links of all lengths. The intercept is the steady WAA, $I=F(R)$, and the slope is the path loss, $s=P(R)$. Before reading real data, the test was run on synthetic storms with the measured radar error (link-independent part $\sigma=0.18$--$0.26$ in $\ln R$). It recovered the intercept within 0.15\,dB in every accepted cell. $F$ is measured from 0.13 to 3.2\,mm\,h$^{-1}$ and $P$ to 1.4\,mm\,h$^{-1}$:
+
+\begin{center}\small
+\begin{tabular}{lccccc}
+\toprule
+$R$ (mm\,h$^{-1}$) & 0.14 & 0.37 & 0.64 & 1.44 & 3.20 \\
+\midrule
+$F$, 28\,GHz (dB) & 0.38 & 0.53 & 0.73 & 1.41 & 1.96 \\
+$F$, 38\,GHz (dB) & 0.35 & 0.62 & 0.86 & 1.66 & 2.03 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Each point rests on 7--11 storms and 17 (28\,GHz) or 24 (38\,GHz) links shorter than 1\,km. The spread between links (0.088\,dB) was below the level set in advance for a per-link factor, so the model has none.
+
+\section{The dynamic law}
+The only structural assumption is that the water on the antenna is one state driven by the rain, $\mathrm{d}W/\mathrm{d}t=G(R,W)$. Because $F(R)$ is the steady state, $G(R,F)=0$, with $G>0$ below $F$ and $G<0$ above. Any such $G$ can therefore be written as
+\begin{equation}
+\frac{\mathrm{d}W}{\mathrm{d}t}=k(R,W)\,\big(F(R)-W\big),\qquad k>0 .
+\end{equation}
+This is a rewrite, not a chosen form. $F$ sets where the water goes, and the rate $k$ is the only unknown. Wetting ($W<F$) and drying ($W>F$) have separate rates, $k_\mathrm{wet}$ and $k_\mathrm{dry}$. The model steps once per minute with $W\leftarrow F+(W-F)\,e^{-k\,\Delta t}$, starting from $W=0$ before each storm.
+
+\section{Learning $k$}
+The rates were learned from whole storms by output error. The model simulates $W(t)$ from the rain, adds $L\,P(R)$ and is compared with $A-c$, with a Huber loss at 0.3\,dB, one RSL quantization step. $F$ and $P$ were held at their measured values. Above the measured range they were extended by free monotone curves fitted together with $k$. Richer forms of $k$ were accepted only if they beat a constant by a margin. The margin was the largest spurious gain that constant-$k$ synthetic storms produced, 0.0029\,dB on the minutes after rain. Every rule was checked on synthetic storms first:
+\begin{itemize}\setlength\itemsep{0pt}
+\item a constant rate was returned as constant;
+\item a twofold change of $k_\mathrm{dry}$ with $W$ was detected in 5 of 5 replicates;
+\item water arriving after the rain unseen by the radar did not create a false law once flagged events were removed;
+\item link-to-link spread and baseline offsets with 0.3\,dB quantization did not create one either.
+\end{itemize}
+The wetting rate cannot be separated from radar timing error at 5\,min resolution, so it is fitted as a constant and not claimed as physical.
+
+On real data the $W$-dependent drying rate won by 0.020\,dB, about seven times the margin. It won with both rain inputs, in 50 of 50 bootstrap resamples of storms, and at both ends of the uncertainty of $F$.
+
+\section{The equation}
+Symbolic regression (PySR \cite{pysr}) and physical candidate forms were compared by AICc on the learned $k_\mathrm{dry}(W)$. The accepted form predicts held-out storms as well as the free curve:
+\begin{equation}
+k_\mathrm{dry}(W)=\frac{k_\infty}{1+\exp\!\big[-(W-W_{1/2})/s\big]},\qquad 1/k_\infty=9.7\ \mathrm{min},\quad W_{1/2}=0.27\ \mathrm{dB},
+\end{equation}
+with $1/k_\mathrm{wet}=10.9$\,min. Above about 0.3\,dB the antenna dries exponentially with a 10\,min time constant. Below it, the remaining film drains much more slowly. The switch width $s\approx0.05$\,dB lies below the 0.3\,dB resolution, so only the switch level and $k_\infty$ are determined. Synthetic storms with exponential drying, 0.3\,dB steps and baseline offsets placed a spurious switch at 0.05\,dB, not at 0.27\,dB, so the switch is not an instrument artefact. The data cannot tell a $W$-dependent rate from a second, slow water store, and no mechanism is claimed.
+
+
+\section{Held-out evaluation}
+\textbf{Same path law for all models.} To compare the WAA laws alone, every model received the same path term and only its WAA parameters were refitted. Each of the 14 storms was predicted by fits that never saw it. The paired 90\,\% intervals come from 1000 bootstrap resamples of storms.
+
+\begin{center}\small
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{RMSE (dB)} & \multicolumn{2}{c}{RMSE(model) $-$ RMSE(ours) (dB)}\\
+WAA model & all links & $L<1$\,km & all links & $L<1$\,km\\
+\midrule
+ours & 0.928 & 0.717 & -- & -- \\
+Pastorek et al.\ \cite{pastorek} & 0.977 & 0.768 & $+0.049$ [0.037, 0.063] & $+0.051$ [0.037, 0.066]\\
+Schleiss et al.\ \cite{schleiss} & 1.001 & 0.802 & $+0.073$ [0.038, 0.110] & $+0.085$ [0.064, 0.110]\\
+no WAA & 1.233 & 1.062 & $+0.305$ [0.220, 0.409] & $+0.345$ [0.266, 0.441]\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Our law is better than both published laws and than no WAA on all links and on short links. The ranking is unchanged with a second, straight-line path law, and when the competitors are given a per-link factor.
+
+
+
+Figure~\ref{fig:event} shows one held-out storm, and Fig.~\ref{fig:paired} shows the differences.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\linewidth]{fig1_event.pdf}
+\caption{A held-out storm on a 0.93\,km, 38\,GHz link (25 August 2015), with the same path law for every model. (a) Radar rain. (b) Measured $A-c$. (c)--(f) Predicted total $W+L\,P(R)$ (line) and WAA part $W$ (shaded) against the measurement (grey). RMSE over the whole link-event. Selection rule: short links with a peak of at least 2\,dB where our law had the lowest RMSE (73\,\% of short-link events); the one closest to the median.}
+\label{fig:event}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig2_paired.pdf}
+\caption{RMSE of each WAA law minus ours, same path law for all. Circles: all links. Squares: links shorter than 1\,km. Bars: 90\,\% storm-bootstrap intervals.}
+\label{fig:paired}
+\end{figure}
+
+
+
+
+\textbf{After the rain.} Once the rain stops the path term is zero, so the measured attenuation is the WAA itself. Figure~\ref{fig:after} aligns all rain ends of the held-out storms. Our law follows the measured median decay to within 0.01\,dB. Schleiss holds too much water in the first 20\,min, and Pastorek and the no-WAA model drop to zero at once. Window by window the scatter is large, and the RMSE over 0--60\,min is the same for ours and Schleiss (0.61\,dB) and higher for Pastorek (0.67\,dB) and no WAA (0.71\,dB).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\linewidth]{fig3_after_rain.pdf}
+\caption{The end of the rain, where the path term is zero and $A-c$ is WAA only. Median over 5{,}990 rain ends from the held-out storms, selected on the rain alone (at least 30\,min of rain in the hour before, at least 60\,min dry after). (a) Median rain. (b) Measured median with interquartile range. (c)--(f) Model median (line) against the measured median (grey). RMSE between the median curves over 0--60\,min.}
+\label{fig:after}
+\end{figure}
+
+\textbf{Unseen test storms.} On 18 test storms, with each model using its own path law, our equation is on par with Schleiss and Pastorek overall. It is better than Schleiss on new short links ($+0.028$\,dB [0.007, 0.050]) and better than Pastorek on new links ($+0.028$\,dB [0.017, 0.034]).
+
+\section{Limits}
+\begin{itemize}\setlength\itemsep{0pt}
+\item $F$ is measured only up to 3.2\,mm\,h$^{-1}$ and $P$ up to 1.4\,mm\,h$^{-1}$. Above that both are fitted extensions, and all models under-predict short heavy peaks that the 5\,min, 2\,km radar does not resolve.
+\item The wetting rate is not identified. After drizzle the lingering layer is sometimes too strong.
+\item The result rests on 14 storms in one network and two bands. Our form was chosen on the same storms as the cross-validation, and the test set had been read once before. An external test on another network (e.g.\ OpenRainER, 25\,GHz) is the next step. It needs $F$ and $P$ measured for that band, with the drying law held fixed.
+\end{itemize}
+
+\begin{thebibliography}{9}\small
+\bibitem{schleiss} M.~Schleiss, J.~Rieckermann, and A.~Berne, Quantification and modeling of wet-antenna attenuation for commercial microwave links, \emph{IEEE Geosci.\ Remote Sens.\ Lett.}, 10(5), 1195--1199, 2013.
+\bibitem{pastorek} J.~Pastorek, M.~Fencl, J.~Rieckermann, and V.~Bare\v{s}, Precipitation estimates from commercial microwave links: practical approaches to wet-antenna correction, \emph{IEEE Trans.\ Geosci.\ Remote Sens.}, 60, 1--9, 2022.
+\bibitem{openmrg} J.~C.~M.~Andersson, J.~Olsson, R.~van de Beek, and J.~Hansryd, OpenMRG: open data from microwave links, radar, and gauges for rainfall quantification in Gothenburg, Sweden, \emph{Earth Syst.\ Sci.\ Data}, 14, 5411--5426, 2022.
+\bibitem{pysr} M.~Cranmer, Interpretable machine learning for science with PySR and SymbolicRegression.jl, 2023. arXiv:2305.01582.
+\end{thebibliography}
+\end{document}
