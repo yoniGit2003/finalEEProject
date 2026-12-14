@@ -344,8 +344,54 @@ Every replicate: `research/waa_ksurface/outputs/split_check/tables/storm_totals_
 | storm_totals | code check | 0.0 | 2026-12-14 14:30 |
 | storm_totals | 1a fake gate | 1.03 | 2026-12-14 14:31 |
 | storm_totals | 1b-1d data | 2.79 | 2026-12-14 14:33 |
+| rain_totals | (v) forward check | 0.7 | 2026-12-14 18:51 |
+| rain_totals | (v) inversion | 3.36 | 2026-12-14 18:55 |
 
 Figure: `research/waa_ksurface/outputs/split_check/figures/storm_totals_gamma.png`.
 
 Logs: `research/waa_ksurface/outputs/split_check/reports/*_terminal.log`.
+
+## Step 2 addition: variant (v), the frozen WAA with the path gamma_band × ITU
+
+Rule: `docs/waa_ksurface/decisions.md`, "Pinned path (v2) dropped; split check Step 2 variant (v)" (74002ba, before the run; the code-check fix c2caf24). (v) = the frozen WAA (as (ii)) with the path gamma · L · a · R^b, gamma = 0.833 (28 GHz) and 0.901 (38 GHz). Same inversion code, bins and draws (seed 4800) as Step 2; (i)-(iv) read from the Step 2 cache. TRAIN only.
+
+**Reading: "the storm-total path does not close the long-link rain bias"** (28 GHz, >= 3 km, radar / g_e: (v) +0.324, 90 % interval +0.209 to +0.487, 51 links, n = 1285 link-events). The 38 GHz >= 3 km row (4 links) and the gauge rows are information only.
+
+Σ retrieved / Σ reference − 1 (90 % event-bootstrap interval, n = link-events):
+
+| reference | band | length class | (i) frozen equation | (ii) frozen WAA, ITU path | (v) frozen WAA, gamma x ITU path |
+|---|---|---|---|---|---|
+| radar / g_e | 28 GHz | < 1 km | +1.70 (+1.41 to +2.03) n=429 | +0.96 (+0.80 to +1.19) n=429 | +1.16 (+0.98 to +1.41) n=429 |
+| radar / g_e | 28 GHz | 1-3 km | +0.96 (+0.79 to +1.19) n=1185 | +0.35 (+0.25 to +0.52) n=1185 | +0.52 (+0.40 to +0.70) n=1185 |
+| radar / g_e | 28 GHz | >= 3 km | +0.76 (+0.61 to +0.96) n=1285 | +0.15 (+0.05 to +0.30) n=1285 | +0.32 (+0.21 to +0.49) n=1285 |
+| radar / g_e | 28 GHz | all lengths | +1.01 (+0.83 to +1.23) n=2899 | +0.38 (+0.27 to +0.54) n=2899 | +0.55 (+0.43 to +0.73) n=2899 |
+| radar / g_e | 38 GHz | < 1 km | +1.11 (+0.89 to +1.38) n=497 | +0.56 (+0.43 to +0.74) n=497 | +0.66 (+0.51 to +0.85) n=497 |
+| radar / g_e | 38 GHz | 1-3 km | +0.81 (+0.69 to +0.98) n=1073 | +0.21 (+0.14 to +0.33) n=1073 | +0.31 (+0.23 to +0.43) n=1073 |
+| radar / g_e | 38 GHz | >= 3 km | +0.73 (+0.55 to +0.95) n=94 | +0.07 (-0.04 to +0.22) n=94 | +0.17 (+0.05 to +0.33) n=94 |
+| radar / g_e | 38 GHz | all lengths | +0.90 (+0.76 to +1.09) n=1664 | +0.31 (+0.23 to +0.45) n=1664 | +0.41 (+0.32 to +0.55) n=1664 |
+| City gauge (total >= 1 mm) | 28 GHz | < 1 km | +1.41 (+1.16 to +1.71) n=125 | +0.75 (+0.61 to +0.93) n=125 | +0.93 (+0.77 to +1.14) n=125 |
+| City gauge (total >= 1 mm) | 28 GHz | 1-3 km | +0.97 (+0.83 to +1.18) n=182 | +0.39 (+0.29 to +0.54) n=182 | +0.55 (+0.45 to +0.72) n=182 |
+| City gauge (total >= 1 mm) | 28 GHz | >= 3 km | +0.97 (+0.80 to +1.18) n=81 | +0.31 (+0.18 to +0.48) n=81 | +0.50 (+0.35 to +0.68) n=81 |
+| City gauge (total >= 1 mm) | 28 GHz | all lengths | +1.15 (+0.97 to +1.38) n=388 | +0.53 (+0.41 to +0.68) n=388 | +0.70 (+0.58 to +0.88) n=388 |
+| City gauge (total >= 1 mm) | 38 GHz | < 1 km | +1.07 (+0.87 to +1.35) n=218 | +0.54 (+0.41 to +0.72) n=218 | +0.63 (+0.49 to +0.83) n=218 |
+| City gauge (total >= 1 mm) | 38 GHz | 1-3 km | +0.97 (+0.85 to +1.12) n=253 | +0.34 (+0.28 to +0.45) n=253 | +0.44 (+0.37 to +0.56) n=253 |
+| City gauge (total >= 1 mm) | 38 GHz | >= 3 km |  |  |  |
+| City gauge (total >= 1 mm) | 38 GHz | all lengths | +1.02 (+0.87 to +1.21) n=471 | +0.44 (+0.35 to +0.55) n=471 | +0.53 (+0.44 to +0.66) n=471 |
+
+Forward code check (5 min, all 4 563 link-events, all five variants):
+
+| variant | largest |own step - official| (dB, 5 min) | pass |
+|---|---|---|
+| (i) frozen equation | 4.440892098500626e-16 | True |
+| (ii) frozen WAA, ITU path | 1.4210854715202004e-14 | True |
+| (iii) F held above 3.2 mm/h, frozen k, ITU path | 7.105427357601002e-15 | True |
+| (iv) no WAA, ITU path | 7.105427357601002e-15 | True |
+| (v) frozen WAA, gamma x ITU path | 2.1316282072803006e-14 | True |
+
+Code check: the (i)-(iv) rows recomputed by the extended table code equal the committed `research/waa_ksurface/outputs/split_check/tables/rain_totals.csv` (labels as plain text, numbers to 1e-9): pass (the run stops otherwise; see the log).
+
+- (v): 26 minutes clipped at 200 mm/h; every scored bin retrieved by all five variants (1 354 791 of 1 354 791).
+- **What did not go as written.** The first run (18:50-18:55; forward check and inversion) stopped at the code check (exit 3): a defect in the check itself (pandas 3.1 StringDtype labels compared with `DataFrame.equals` against an object copy). Every label and number of the (i)-(iv) rows was identical. The fix (labels compared as plain text, numbers to 1e-9) was approved by the user and logged before the rerun (c2caf24); the rerun is the table step only, from the saved retrievals (`--add-v --table`, 18:57): code check pass, and `rain_totals_v.csv` identical to the first run's. The report section's own code (committed in 86cba03 with broken string literals, never run) was repaired before this report was written.
+
+Full table (all five variants): `research/waa_ksurface/outputs/split_check/tables/rain_totals_v.csv`.
 

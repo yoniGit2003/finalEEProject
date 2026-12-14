@@ -190,19 +190,22 @@ def add_v():
     mult = C.draws(len(st["events"]))
     models = build(st)
     models[VARIANT_V] = OursITU(st["le"], gamma_le(st) * np.asarray(st["a"], float), st["b"])
-    ok = forward_check(st, models, P.RT_FORWARD_V)
-    C.record_time("rain_totals", "(v) forward check", (time.time() - t0) / 60)
-    if not ok:
-        log("=== FORWARD CODE CHECK FAILED: STOP (no inversion) ===")
-        sys.exit(2)
-    t1 = time.time()
-    D = st["D"]
-    y, n1, nfill = M.measured_minutes(D)
-    R_in, clip = M.invert(models[VARIANT_V], y, R_HI)
-    rv = M.to5(M.unlag(R_in, models[VARIANT_V].lag, D["le_n"]), D["le_n"], 3)
-    log(f"   {VARIANT_V}: retrieved; {int(clip.sum())} minutes clipped at {R_HI:g} mm/h ({(time.time() - t1) / 60:.1f} min)")
-    np.savez_compressed(P.RT_CACHE_V, v4=rv, clipped=np.array([int(clip.sum())]))
-    C.record_time("rain_totals", "(v) inversion", (time.time() - t1) / 60)
+    if "--table" in sys.argv:                                   # the table step only, from the saved retrievals
+        rv = np.load(P.RT_CACHE_V)["v4"]
+    else:
+        ok = forward_check(st, models, P.RT_FORWARD_V)
+        C.record_time("rain_totals", "(v) forward check", (time.time() - t0) / 60)
+        if not ok:
+            log("=== FORWARD CODE CHECK FAILED: STOP (no inversion) ===")
+            sys.exit(2)
+        t1 = time.time()
+        D = st["D"]
+        y, n1, nfill = M.measured_minutes(D)
+        R_in, clip = M.invert(models[VARIANT_V], y, R_HI)
+        rv = M.to5(M.unlag(R_in, models[VARIANT_V].lag, D["le_n"]), D["le_n"], 3)
+        log(f"   {VARIANT_V}: retrieved; {int(clip.sum())} minutes clipped at {R_HI:g} mm/h ({(time.time() - t1) / 60:.1f} min)")
+        np.savez_compressed(P.RT_CACHE_V, v4=rv, clipped=np.array([int(clip.sum())]))
+        C.record_time("rain_totals", "(v) inversion", (time.time() - t1) / 60)
     z = np.load(P.RT_CACHE)
     ret = {v: z[f"v{i}"] for i, v in enumerate(VARIANTS)}
     ret[VARIANT_V] = rv
@@ -213,7 +216,8 @@ def add_v():
     old = pd.read_csv(P.RT_TABLE)
     new = t[t.variant != VARIANT_V].reset_index(drop=True)
     num = ["link_events", "links", "events", "retrieved (mm)", "reference (mm)", "ratio - 1", "90 % lo", "90 % hi"]
-    same = old[["reference", "variant", "band", "length class"]].equals(new[["reference", "variant", "band", "length class"]].astype(object)) and all(
+    lab = ["reference", "variant", "band", "length class"]      # labels compared as plain text (fix logged in decisions.md)
+    same = len(old) == len(new) and all((old[c].astype(str).to_numpy() == new[c].astype(str).to_numpy()).all() for c in lab) and all(
         np.allclose(old[c].to_numpy(float), new[c].to_numpy(float), rtol=0, atol=1e-9, equal_nan=True) for c in num)
     log(f"   code check: rows (i)-(iv) equal the committed rain_totals.csv: {'pass' if same else 'FAIL'}")
     if not same:

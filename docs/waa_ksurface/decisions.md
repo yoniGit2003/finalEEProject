@@ -3838,3 +3838,12 @@ changes. Rerun: the table step only, from the saved retrievals (`rain_totals_ret
 `rain_totals_retrievals_v.npz` for (v); no forward check or inversion is rerun, the 18:50 forward check stands), via
 `rain_totals --add-v --table`. Then report.py appends the section to `split_check.md` with the reading exactly as written
 in the (v) entry; commit; STOP.
+
+### Result of the Step 2 variant (v) table rerun (2026-12-14 18:57, exit 0; report `outputs/split_check/reports/split_check.md`)
+
+Table step only, from the saved retrievals, with the fixed check: code check pass ((i)-(iv) rows equal the committed
+`rain_totals.csv`), `rain_totals_v.csv` identical to the first run's. **Reading: "the storm-total path does not close the
+long-link rain bias"**: 28 GHz >= 3 km against the radar total, (v) +0.324, 90 % interval +0.209 to +0.487 (51 links,
+1 285 link-events). Information only: 38 GHz >= 3 km (4 links) +0.169 (+0.047 to +0.329); City gauge 28 GHz >= 3 km
++0.498 (+0.354 to +0.680). Also found while writing the report: the new report section committed in 86cba03 had broken
+string literals (never run); repaired before the report was built (no number involved).

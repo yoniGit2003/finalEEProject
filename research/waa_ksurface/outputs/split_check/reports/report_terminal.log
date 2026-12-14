@@ -59,3 +59,18 @@ report written: research/waa_ksurface/outputs/split_check/reports/split_check.md
 === launcher started Mon 12/14/2026 14:35:09.31 (args report) === 
 report written: research/waa_ksurface/outputs/split_check/reports/split_check.md
 === exit 0 at Mon 12/14/2026 14:35:11.07 === 
+=== launcher started Mon 12/14/2026 18:57:35.86 (args report) === 
+Traceback (most recent call last):
+  File "<frozen runpy>", line 189, in _run_module_as_main
+  File "<frozen runpy>", line 159, in _get_module_details
+  File "<frozen importlib._bootstrap_external>", line 1133, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1063, in source_to_code
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "C:\Users\yonic\PycharmProjects\finalEEProject\research\waa_ksurface\split_check\report.py", line 62
+    L = ["## Step 2 addition: variant (v), the frozen WAA with the path gamma_band × ITU
+         ^
+SyntaxError: unterminated string literal (detected at line 62)
+=== exit 1 at Mon 12/14/2026 18:57:35.97 === 
+=== launcher started Mon 12/14/2026 18:58:45.93 (args report) === 
+report written: research/waa_ksurface/outputs/split_check/reports/split_check.md
+=== exit 0 at Mon 12/14/2026 18:58:47.37 === 
