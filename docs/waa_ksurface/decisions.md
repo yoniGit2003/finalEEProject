@@ -3677,3 +3677,12 @@ is made: none of the rule's readings has a step that was run.
    information only. The gate and the readings stay on all links, as written.
 
 Then the rerun from 1a as pre-registered, through Step 3; report, commit, STOP.
+
+### Split check: a second code defect found in the rerun's 1c output (2026-12-14, logged before the fix and its rerun)
+
+In `storm_totals.real()` the regressions are stored by quantity name only, so the ">= 3 km" gamma_data overwrites the
+"all links" gamma_data before the 1c differences are taken. The two "gamma_data − gamma_model (frozen equation)" rows
+were therefore computed against the >= 3 km gamma (28 GHz: 0.719 = 1.297 − 0.578 instead of 0.833 − 0.578). The Part 1
+rows use their own subset key and are right; every gamma itself is right. Found by reading the output (no check caught
+it). **Fix (code correction, no rule change):** results keyed by (quantity, link set). Step 1 is rerun in full
+(deterministic: same seeds, same draws) after Steps 2 and 3, and only Step 1's tables change. Disclosed in the report.
