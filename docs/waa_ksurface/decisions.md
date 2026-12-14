@@ -3658,3 +3658,22 @@ see it. **Not fixed** (a failed gate is not patched to continue; the fix and a r
 Information only, arithmetic on the saved table (the Huber regression with a MAD scale is scale-equivariant, so the
 fix divides every gamma by exactly 12): gating medians 0.946 / 0.948 (sigma_c 0.18) and 0.915 / 0.948 (0.26). No reading
 is made: none of the rule's readings has a step that was run.
+
+### Split check: code correction and three additions before the rerun (2026-12-14, the user's decision; logged before any rerun)
+
+1. **Code correction (not a rule change).** `split_check/common.py`, `totals()`: S_A is multiplied by 5/60 h, so the code
+   matches the written rule S_A = Σ (A − c) · 5/60. **Disclosure:** the gate values divided by 12 (gating medians
+   0.915-0.948) were seen before the rerun (STOP report, 1e287da).
+2. **Code checks that cannot miss a units error.** (a) The synthetic regression check is routed through `totals()`: it
+   builds 5 min series (A − c, R, scored mask, L, ITU a, b per link-event) whose sums obey the equation exactly with
+   gamma = 0.73, and the regression on `totals()` of them must return gamma to 1e-6 (and within 1e-2 with 5 % gross
+   outlier link-events, noise 0.01). (b) A unit test of `totals()` on one hand-computed link-event (3 bins, one not
+   scored; A − c = 1.2, 0.6, 3.0 dB; R = 4, 0, 9 mm/h; a = 0.2, b = 0.5): S_A = 0.15 dB h, S_ITU = 0.2·2/12 =
+   0.033333, S_sqrt = 2/12, T = 2/12 h, to 1e-12. Either check failing = STOP. (c) The Step 2 forward code check
+   (1e-9 dB) and the Step 3 step 8 reproduction (1e-9 relative) run before those steps, as pre-registered; a failure
+   = STOP.
+3. **Subsets.** 1a also reports the fake gamma of links ≥ 3 km per band, with the number of links. A subset whose fake
+   median (T1 variant) is outside 0.85-1.15 at either sigma_c end is marked **"not usable"** in 1b and reported for
+   information only. The gate and the readings stay on all links, as written.
+
+Then the rerun from 1a as pre-registered, through Step 3; report, commit, STOP.
