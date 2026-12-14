@@ -3510,3 +3510,119 @@ Reading in words: inverted to rain, our equation overestimates the event totals 
 no-WAA recipe everywhere, and is tied with or worse than Pastorek b and the no-memory recipe. The raw radar (context,
 no reading) has the least false rain (0.13 / 0.06 mm per window). The information line (without the 34 / 28 link-events
 with a gauge minute above 40 mm/h) changes no ordering. M4 (information): ours 0.0056 / 0.0070 mm per dry bin.
+
+## Split check: is the path ITU-size over whole storms, and is the heavy-rain WAA determined? (2026-12-14, side check; written and committed before any code of it is run)
+
+**Questions served.** Q1 (can F and P be trusted?). **(Q-a)** Our path loss P is 0.5-0.65 × ITU-R P.838 at 5 min. Is
+the real path loss ITU-size once the 5 min rain error is averaged out over whole storms? **(Q-b)** Is the WAA level above
+3.2 mm/h (the F extension) determined by the data, or set by the wetting time and the 3 dB increment bound?
+
+**Why.** The 5 min length test (E4) and the fitted P extension sit under a radar error that is not averaged out at 5 min
+(T1; P heavy showed it biases P per class). Over a whole storm the per-bin part of that error averages out, and the path
+term L·S_ITU of a storm total can be separated from the WAA (which does not grow with L) by a regression across link
+lengths. Q-b: in the frozen equation the F extension above 3.2 mm/h is fitted jointly with k_wet; if F(20 mm/h) moves by
+more than 1 dB with k_wet or with the increment bound at no cost in loss, it is not a measurement.
+
+**Rules.** TRAIN only (the 14 learning events); VAL and TEST stay closed. No frozen file is edited (frozen equation,
+Part 1 files, split / event tables, freeze records: read only). A failed code check = STOP and report. Code in
+`research/waa_ksurface/split_check/`, outputs in `research/waa_ksurface/outputs/split_check/{tables,figures,reports}`,
+cache `research/.cache/waa_ksurface/split_check/`. One report: `outputs/split_check/reports/split_check.md`. Inherited
+data layer (W1): the w_cv setting, baseline and offset c, R = radar / g_e.
+
+**Data.** The link-events of `w_cv.setting()` (4 563; 28 and 38 GHz; the 14 learning TRAIN events), their scored 5 min
+bins (`scored` = counted 5 min value and finite A − c), R = radar / g_e. ITU = `tails.itu_p838` (a, b) at each
+sub-link's own frequency and polarization (as `p_heavy.common.itu_ab`). ITU is never fitted.
+
+### Step 1 (Q-a): storm totals, no model fit
+
+Per link-event i, over its scored bins (5 min rate R_j of bin j = the mean of its 5 one-minute inputs):
+S_A = Σ (A − c)_j · 5/60 (dB·h); S_ITU = Σ a·R_j^b · 5/60; S_sqrt = Σ sqrt(R_j) · 5/60; T = (number of scored bins) · 5/60 h.
+Link-events with no scored bin are dropped. Per band:
+
+    S_A,i = I_e(i) + u·T_i + w1·S_sqrt,i + w2·S_ITU,i + gamma·L_i·S_ITU,i
+
+**The Huber regression** (fixed now; there is no statsmodels in the env): IRLS from the least-squares start, tuning
+k = 1.345, scale = weighted median of |residual| / 0.6745 recomputed every iteration (the tuning of the E4 / P heavy Huber
+location), at most 200 iterations, stop when no coefficient moves by more than 1e-10 relative. One indicator column per
+event present (no common intercept). Weights = how often the link-event's event is drawn (1 on the data).
+**Interval:** 1 000 event-bootstrap draws (seed 4800; the 14 events drawn with replacement, the same draws for both bands,
+every quantity and every step of this check); 90 % = 5-95 %. A draw in which a column is all zero drops it.
+**Code check (unit test, before any data):** on synthetic link-events with S_A built exactly from the equation (known
+gamma 0.73, intercepts, u, w1, w2), the regression returns gamma to 1e-6; with 5 % of S_A replaced by gross outliers it
+returns gamma within 1e-2. Else STOP.
+
+**1a. Fake gate (before 1b).** The p_heavy fake world (`p_heavy/fake_recovery.replicate`, unchanged pieces): true rain
+per minute (`fake6.rain_per_minute`), W_true = the frozen equation driven by the true rain plus the A6 link shift,
+**P_true = 1.0 × ITU** at the sub-link's frequency and polarization applied to the true 1 min rain, the A6 offset error,
+white noise and 0.3 dB grid; c = 0. The regression sees the fake A − c and the erroneous rain: the T1 slow error
+(`fakeworld.rain_error_slow`, event part sd 0.45, shared share 0.46, window correlation 0.9; held per 5 min bin as
+`fake6.radar_seen`) at **sigma_c = 0.18 and 0.26** (the two T1 ends). S_ITU, S_sqrt from that erroneous rain with the
+same ITU (a, b) as the truth. 10 replicates, seeds 9800 + rep: the truth from `default_rng(seed)`, the rain error from
+`default_rng([seed, 1])`, so the truth and the error's random numbers are the same at both ends (only sigma_c differs).
+All lengths, both bands. **PASS if the median gamma over the 10 replicates is within 0.85-1.15 in both bands at both
+ends; else STOP and report** (1b-3 are not run). Information only (not gating): the same at both ends with an extra
+per-bin error in ln R, sd 0.7, independent per link-event and 5 min bin (`default_rng([seed, 2])`, mean-corrected:
+−0.5·0.7² so that the mean of exp is 1, as the T1 model); and the fake gamma of links ≥ 3 km.
+
+**1b. Real data.** gamma per band for all links, and for links ≥ 3 km only (same regression on that subset), with
+intervals.
+
+**1c. Model.** The same regression with S_A replaced by the frozen equation's own TRAIN prediction (A − c per 5 min:
+`b_val.ours_model` through the unchanged kernel, radar / g_e input, lag 0) on the same bins: gamma_model, and
+gamma_data − gamma_model with its paired interval (same draws). Also the Part 1 equation (`b_val.part1_predict`, its file,
+lag 1 min, a_link per link) if its file is present; if some link-events have no stored a_link, the Part 1 comparison is
+made on the link-events it can predict, with gamma_data recomputed on that subset (disclosed).
+
+**1d. Gauge link-events (information).** Link-events whose link has a City gauge within 1 km (`gauge_id` set and
+`gauge_distance_m` ≤ 1000). Scored bins also need all 5 gauge minutes valid. S_ITU = Σ a·g^b / 60 and
+S_sqrt = Σ sqrt(g) / 60 over the 1 min gauge rate g of those minutes; S_A, T as above. gamma per band with interval; the
+number of links per length class (< 1, 1-3, ≥ 3 km).
+
+**Readings (per band).** "path is ITU-size" if the 90 % interval of gamma_data (all links) lies above 0.8; "path is
+small" if it lies below 0.8; otherwise "undecided". "Model path too small" if the interval of gamma_data − gamma_model
+lies above 0 (said for the frozen equation; for Part 1 reported the same way).
+
+### Step 2 (Q-a): rain totals by link length (inversion, TRAIN)
+
+The rain_cmp inversion (`rain_cmp.models.invert`, bisection, 60 halvings, R_hi = 200 mm/h, 1 min A − c from
+`models.measured_minutes`, lag 0 for all four variants) on the 4 563 learning link-events. Variants (each an exact
+one-minute step, W = 0 at the start of the window):
+- (i) the frozen equation (`rain_cmp.models.Ours`, unchanged);
+- (ii) frozen WAA (frozen k_wet, k_dry form, F with its frozen extension), path replaced by L·a·R^b (ITU);
+- (iii) F held at its last measured value above 3.2 mm/h (extension increments 0), frozen k_wet, k_dry; ITU path;
+- (iv) no WAA, ITU path: A − c = L·a·R^b (context).
+
+**Forward code check first (STOP if it fails):** each variant's step, run forward with the radar / g_e input, gives the
+5 min A − c of the official forward code to 1e-9 dB on all 4 563 link-events: (i) `ksurf.Model.simulate` with the frozen
+vector; (ii), (iii) the same kernel with its path term set to L·a·R^b per minute (P extension off) and the F increments
+frozen / zero; (iv) L·a·R^b averaged directly.
+
+Retrieved 5 min rate = mean of the retrieved minutes of the bin, missing if fewer than 3 of 5. **Bins:** scored bins
+where every variant's retrieved 5 min rate is valid (the same bins for all variants). **Metric:** Σ retrieved /
+Σ reference − 1, per band and length class (< 1, 1-3, ≥ 3 km; and all lengths), with n (link-events, links) and the
+90 % event-bootstrap interval (the draws of Step 1). **References:** (a) the link-event's own radar / g_e 5 min rate,
+all learning link-events; (b) the City gauge 5 min rate (all 5 minutes valid) on the gauge link-events of 1d whose
+gauge total over these bins is ≥ 1 mm (the bins further restricted to valid gauge). No reading rule; the table is
+reported.
+
+### Step 3 (Q-b): the frozen equation refitted on a grid
+
+The step 8 plug-back full fit exactly (`a8_name.setting()`: the A7 setting, stage-2 5 min values, the learning events
+used; `a8_forms.FormModel` with the accepted form `pysr_gauge_c8`; F, P measured parts fixed, extensions free; L-BFGS-B,
+maxiter 300; Huber 0.3 dB, no penalty), on the grid **1 / k_wet = 1.74, 5, 10.92 min × f_inc_max_db = 3, 6**. 1.74 and
+10.92 are the stored exact gauge / radar estimates (the `wet` vectors of `a8_name/refs.pkl`); 5 min is ln k_wet =
+ln(1/5). Starts: at 1.74 the step 8 gauge start (the rank curve-fit theta at the gauge estimate and the A7 fit's gauge
+extension), at 10.92 and at 5 the radar start; the same start at both bounds. The F increment bound is the only config
+change (`f_inc_max_db`); P stays 0-6 dB/km.
+**Code check (STOP if it fails):** the grid points (1.74, 3) and (10.92, 3) reproduce step 8's stored plug-back fits
+(`a8_name/plug_0.pkl`: z and the training loss) to 1e-9 relative.
+**Reported per fit:** the mean Huber loss (dB²) and its RMS form sqrt(2 × mean) (dB), convergence and iterations; F at 5,
+10, 20 mm/h and P at its knots (2, 5, 10, 20 mm/h) per band; θ, 1 / k_inf, W_half; every increment that ends on its
+bound (within 1e-6 of 0 or of its upper bound).
+**Reading (per band):** "heavy-rain F not determined" if F(20 mm/h) differs by more than 1 dB across the six fits while
+their loss, in the RMS form sqrt(2 × mean Huber) (the scale of the 0.00291 dB margin of step 8), differs by less than
+0.0029 dB. Otherwise "heavy-rain F determined on this grid".
+
+**Report.** `outputs/split_check/reports/split_check.md`: the summary table first (gamma values with intervals and
+readings, the Step 2 table, the Step 3 grid), then details, run times, and anything that did not go as written. Then
+commit and STOP: no interpretation beyond the readings, no fix started.
