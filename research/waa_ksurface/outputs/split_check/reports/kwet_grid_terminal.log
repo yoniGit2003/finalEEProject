@@ -1,0 +1,41 @@
+=== launcher started Mon 12/14/2026 14:24:23.27 (args kwet_grid) === 
+14:24:32 === split check, Step 3: k_wet x F-bound grid ===
+14:24:37 setting: 8836 link-events; form pysr_gauge_c8; stored 1 / k_wet: gauge 1.7422, radar 10.9230 min (0.1 min)
+14:25:42    code check (1.74 (gauge estimate), 3): |dz| 0.0e+00, |d loss| 0.0e+00 -> pass (1.1 min)
+14:26:21    code check (10.92 (radar estimate), 3): |dz| 0.0e+00, |d loss| 0.0e+00 -> pass (0.7 min)
+14:27:11    (1.74 (gauge estimate), 6): loss 0.103260; converged True (0.8 min)
+14:28:02    (5, 3): loss 0.101343; converged True (0.9 min)
+14:29:07    (5, 6): loss 0.101444; converged False (1.1 min)
+14:29:50    (10.92 (radar estimate), 6): loss 0.100663; converged True (0.7 min)
+14:29:50    reading 28 GHz: F(20) range 1.799 dB, loss range 0.00575 dB -> heavy-rain F determined on this grid
+14:29:50    reading 38 GHz: F(20) range 2.758 dB, loss range 0.00575 dB -> heavy-rain F determined on this grid
+                                                0        1                       2                      3        4                       5
+1/k_wet label (min)         1.74 (gauge estimate)        5  10.92 (radar estimate)  1.74 (gauge estimate)        5  10.92 (radar estimate)
+1/k_wet exact (min)                        1.7422      5.0                  10.923                 1.7422      5.0                  10.923
+f_inc_max_db                                  3.0      3.0                     3.0                    6.0      6.0                     6.0
+mean Huber loss (dB^2)                     0.1032   0.1013                  0.1007                 0.1033   0.1014                  0.1007
+RMS form sqrt(2 loss) (dB)                 0.4544   0.4502                  0.4487                 0.4544   0.4504                  0.4487
+converged                                   False     True                    True                   True    False                    True
+iterations                                    261      225                     146                    224      300                     182
+c0                                       -18.1323 -21.4121                -20.4854               -16.6347 -17.7934                -20.1673
+c1                                         -0.004  -0.0029                 -0.0038                -0.0053  -0.0054                 -0.0038
+c2                                        -0.0006  -0.0004                 -0.0004                -0.0008  -0.0007                 -0.0004
+1/k_inf (min)                              6.5951   7.9761                  9.6919                 6.5868     7.84                  9.3912
+W_half (dB)                                0.3045   0.2721                  0.2716                 0.3154   0.2934                  0.2763
+fit minutes                                1.0806    0.858                  0.6546                 0.8199   1.0752                  0.7151
+F 28 GHz @5 (dB)                           2.3727   2.6551                   2.639                 2.3316   2.6309                  2.6149
+F 28 GHz @10 (dB)                          3.0721   2.7573                  2.9432                 3.1027   2.6916                  2.8327
+F 28 GHz @20 (dB)                          5.8464   5.7573                  5.9432                 5.7802   5.8235                  7.5563
+P 28 GHz @2 (dB/km)                        0.1355   0.2114                  0.2426                 0.1661   0.1255                  0.2526
+P 28 GHz @5 (dB/km)                        0.5006   0.4592                   0.564                 0.4752   0.6005                  0.5484
+P 28 GHz @10 (dB/km)                       0.8043    0.935                  0.9413                 0.8119   0.8028                  0.9333
+P 28 GHz @20 (dB/km)                       1.1184   1.3847                  1.7209                 1.1578   1.6288                  1.6106
+F 38 GHz @5 (dB)                           2.5349   2.9013                  3.2151                 2.4707   2.8983                  3.2144
+F 38 GHz @10 (dB)                          3.4741   3.3217                  4.2825                  3.257   3.3388                  4.2144
+F 38 GHz @20 (dB)                           6.436   6.3217                  7.2825                 6.6358   7.4238                    9.08
+P 38 GHz @2 (dB/km)                        0.3323   0.3716                  0.4575                 0.4224   0.4302                  0.4979
+P 38 GHz @5 (dB/km)                        0.9991   0.9711                  0.9598                 0.9445   0.9285                  0.9495
+P 38 GHz @10 (dB/km)                       1.4766   1.7251                  1.3367                 1.5343    1.628                  1.2687
+P 38 GHz @20 (dB/km)                       2.1697   2.8161                  2.6546                 2.1982   2.1662                  2.5032
+14:29:50 === Step 3 ended (5.3 min) ===
+=== exit 0 at Mon 12/14/2026 14:29:50.99 === 

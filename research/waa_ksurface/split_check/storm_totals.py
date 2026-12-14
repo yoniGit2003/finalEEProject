@@ -36,32 +36,57 @@ log = C.log
 
 
 # =================================================================================================== code check
+def synthetic_setting(nbins, scored, L, a, b, event):
+    """A minimal setting of the keys totals() reads, for link-events with the given bins per link-event."""
+    nle = len(nbins)
+    return {"scored": np.asarray(scored, bool), "bin_le": np.repeat(np.arange(nle), nbins), "le": pd.DataFrame({"cml_id": np.arange(nle)}),
+            "a": np.asarray(a, float), "b": np.asarray(b, float), "L": np.asarray(L, float), "ev_le": np.asarray(event),
+            "band_name": np.full(nle, "28 GHz", object)}
+
+
+def unit_totals():
+    """totals() on one hand-computed link-event: 3 bins (the last not scored), A - c = 1.2, 0.6, 3.0 dB, R = 4, 0, 9 mm/h,
+    a = 0.2, b = 0.5. By hand: S_A = (1.2 + 0.6) / 12 = 0.15; S_ITU = 0.2 (2 + 0) / 12; S_sqrt = 2 / 12; T = 2 / 12."""
+    st = synthetic_setting([3], [True, True, False], [1.0], [0.2], [0.5], [0])
+    t = C.totals(st, np.array([1.2, 0.6, 3.0]), np.array([4.0, 0.0, 9.0]))
+    want = {"S_A": 0.15, "S_ITU": 0.4 / 12, "S_sqrt": 2 / 12, "T": 2 / 12}
+    return {k: abs(float(t[k].iloc[0]) - v) for k, v in want.items()}
+
+
 def code_check():
-    """The regression on synthetic link-events with a known gamma (exact, then with 5 % gross outliers)."""
+    """(1) totals() on one hand-computed link-event; (2) the regression on synthetic 5 min series routed through totals():
+    the sums obey the equation exactly with gamma = 0.73 (then noise 0.01 and 5 % gross outlier link-events)."""
+    rows = []
+    for k, dev in unit_totals().items():
+        rows.append({"case": f"unit test of totals(): {k}", "gamma_true": np.nan, "gamma": np.nan, "tolerance": 1e-12, "error": dev})
     rng = np.random.default_rng(1)
     n, E = 1400, 14
-    t = pd.DataFrame({"event": rng.integers(0, E, n), "L": rng.uniform(0.2, 10, n), "T": rng.uniform(0.5, 8, n)})
-    t["S_ITU"] = rng.gamma(2.0, 2.0, n)
-    t["S_sqrt"] = t.S_ITU ** 0.6 + rng.uniform(0, 1, n)
-    t["nbins"] = 10
+    nb = rng.integers(20, 80, n)
+    nbin = int(nb.sum())
+    bl = np.repeat(np.arange(n), nb)
+    scored = rng.random(nbin) < 0.9
+    L, a, b, ev = rng.uniform(0.2, 10, n), rng.uniform(0.1, 0.3, n), rng.uniform(0.7, 1.0, n), rng.integers(0, E, n)
+    R = np.where(rng.random(nbin) < 0.3, 0.0, rng.gamma(1.0, 3.0, nbin))
+    st = synthetic_setting(nb, scored, L, a, b, ev)
+    ns = np.bincount(bl[scored], minlength=n).astype(float)
     I = rng.normal(0, 1, E)
-    exact = I[t.event] + 0.05 * t["T"] + 0.3 * t.S_sqrt + 0.4 * t.S_ITU + 0.73 * t.L * t.S_ITU
-    rows = []
-    t["S_A"] = exact
-    g = C.gamma_fit(t)
-    rows.append({"case": "exact", "gamma_true": 0.73, "gamma": g["gamma (L S_ITU)"], "tolerance": 1e-6})
-    y = exact + rng.normal(0, 0.01, n)
+    H = C.H
+
+    def series(extra_le):
+        """y5 per bin with sum over the scored bins x 5/60 = I_e + u T + w1 S_sqrt + w2 S_ITU + 0.73 L S_ITU + extra_le."""
+        per = (I[ev] + extra_le)[bl] / (ns[bl] * H)
+        y = per + 0.05 + 0.3 * np.sqrt(R) + 0.4 * a[bl] * R ** b[bl] + 0.73 * L[bl] * a[bl] * R ** b[bl]
+        return np.where(scored, y, 99.0)                        # a not-scored bin carries a value that must not count
     bad = rng.random(n) < 0.05
-    y[bad] += rng.uniform(20, 60, bad.sum())
-    t["S_A"] = y
-    g = C.gamma_fit(t)
-    rows.append({"case": "noise 0.01 + 5 % gross outliers", "gamma_true": 0.73, "gamma": g["gamma (L S_ITU)"], "tolerance": 1e-2})
+    for case, extra, tol in (("regression through totals(): exact", np.zeros(n), 1e-6),
+                             ("regression through totals(): noise 0.01 + 5 % gross outliers", rng.normal(0, 0.01, n) + bad * rng.uniform(20, 60, n), 1e-2)):
+        g = C.gamma_fit(C.totals(st, series(extra), R))
+        rows.append({"case": case, "gamma_true": 0.73, "gamma": g["gamma (L S_ITU)"], "tolerance": tol, "error": abs(g["gamma (L S_ITU)"] - 0.73)})
     r = pd.DataFrame(rows)
-    r["error"] = (r.gamma - r.gamma_true).abs()
     r["pass"] = r.error <= r.tolerance
     save(r, P.ST_CODECHECK, index=False)
     for x in r.itertuples():
-        log(f"   code check ({x.case}): gamma {x.gamma:.9f} (true 0.73), error {x.error:.2e}, tolerance {x.tolerance:g}: {'pass' if x[-1] else 'FAIL'}")
+        log(f"   code check ({x.case}): error {x.error:.2e}, tolerance {x.tolerance:g}: {'pass' if x[-1] else 'FAIL'}")
     return bool(r["pass"].all())
 
 
@@ -108,19 +133,25 @@ def fake_gate(st, n_cells):
                 t = C.totals(st, y5, R)
                 for band in C.BANDS:
                     for lset, m in (("all links", np.ones(len(t), bool)), (">= 3 km", t.L.to_numpy() >= 3.0)):
-                        g = C.gamma_fit(t[(t.band == band).to_numpy() & m])
+                        sub = t[(t.band == band).to_numpy() & m]
+                        g = C.gamma_fit(sub)
                         rows.append({"rep": rep, "sigma_c": sc, "variant": variant, "band": band, "links": lset, "gamma": g["gamma (L S_ITU)"],
-                                     "converged": g["converged"], "link_events": g["link_events"]})
+                                     "converged": g["converged"], "link_events": g["link_events"], "n_links": int(sub[sub.nbins > 0].cml_id.nunique())})
         log(f"   1a replicate {rep + 1} / {FAKE_REPS}: " + ", ".join(f"{r['band']} s{r['sigma_c']} {r['gamma']:.3f}" for r in rows[-16:]
                                                                     if r["variant"] == "T1" and r["links"] == "all links"))
     runs = pd.DataFrame(rows)
     save(runs, P.ST_FAKE_RUNS, index=False)
     s = runs.groupby(["variant", "links", "band", "sigma_c"], sort=False).gamma.agg(
         median="median", p5=lambda x: np.percentile(x, 5), p95=lambda x: np.percentile(x, 95), reps="size").reset_index()
+    s = s.merge(runs.groupby(["variant", "links", "band", "sigma_c"], sort=False).agg(n_links=("n_links", "max"), link_events=("link_events", "max")).reset_index())
     s["gating"] = (s.variant == "T1") & (s.links == "all links")
     s["within_0.85_1.15"] = s["median"].between(*GATE)
     save(s, P.ST_FAKE_GATE, index=False)
     ok = bool(s[s.gating]["within_0.85_1.15"].all())
+    # addition 3: a subset is usable in 1b only if its T1 fake median is inside 0.85-1.15 at both sigma_c ends
+    t1 = s[s.variant == "T1"]
+    s["usable_in_1b"] = s.apply(lambda r: bool(t1[(t1.links == r.links) & (t1.band == r.band)]["within_0.85_1.15"].all()), axis=1)
+    save(s, P.ST_FAKE_GATE, index=False)
     return ok, s
 
 
@@ -137,7 +168,7 @@ def reading_path(lo, hi):
     return "path is ITU-size" if lo > READ_AT else ("path is small" if hi < READ_AT else "undecided")
 
 
-def real(st, mult):
+def real(st, mult, gate):
     D, le = st["D"], st["le"]
     t_data = C.totals(st, st["target"], st["R5"])
     prob = ksurf.prepare(D, st["band"], st["curves"], D["rain"], 0)
@@ -175,23 +206,30 @@ def real(st, mult):
         for step, what, lset, t, y in jobs:
             t0 = time.time()
             pt, bd = boot(t, mult, y)
-            res[what] = (pt, bd)
+            res[(what, lset)] = (pt, bd)                       # keyed by quantity AND link set (the second defect)
             lo, hi = C.interval(bd[:, 3])
             r = {"step": step, "band": band, "quantity": what, "links": lset, "value": pt["gamma (L S_ITU)"], "90 % lo": lo, "90 % hi": hi,
                  "link_events": pt["link_events"], "links_n": int(t[t.nbins > 0].cml_id.nunique()), "events": pt["events"],
                  "converged": pt["converged"], "draws_not_converged": pt["draws_not_converged"], "reading": ""}
             if what == "gamma_data" and lset == "all links":
                 r["reading"] = reading_path(lo, hi)
+            if what == "gamma_data" and lset == ">= 3 km":
+                u = gate[(gate.variant == "T1") & (gate.links == ">= 3 km") & (gate.band == band)]
+                med = ", ".join(f"{v:.3f}" for v in u["median"])
+                r["reading"] = (f"usable (fake median {med})" if bool(u.usable_in_1b.all())
+                                else f"not usable (fake median {med} outside 0.85-1.15): information only")
             rows.append(r)
             for j, c in enumerate(C.COEFS):
                 clo, chi = C.interval(bd[:, j])
                 coefs.append({"step": step, "band": band, "quantity": what, "links": lset, "coefficient": c, "value": pt[c], "90 % lo": clo, "90 % hi": chi})
             log(f"   {step} {band} {what} ({lset}): gamma {pt['gamma (L S_ITU)']:.3f} (90 % {lo:.3f} to {hi:.3f}); "
                 f"{pt['link_events']} link-events; {time.time() - t0:.0f} s")
-        for model, data_key in (("gamma_model (frozen equation)", "gamma_data"), ("gamma_model (Part 1 equation)", "gamma_data (Part 1 subset)")):
+        for model, data_key in ((("gamma_model (frozen equation)", "all links"), ("gamma_data", "all links")),
+                                (("gamma_model (Part 1 equation)", "all links, a_link stored"), ("gamma_data (Part 1 subset)", "all links, a_link stored"))):
             if model not in res:
                 continue
             (pd_, bd_), (pm, bm_) = res[data_key], res[model]
+            model, data_key = model[0], data_key[0]
             diff = bd_[:, 3] - bm_[:, 3]
             lo, hi = C.interval(diff)
             name = model.split("(")[1].rstrip(")")
@@ -273,7 +311,7 @@ def main():
         sys.exit(3)
     t1 = time.time()
     mult = C.draws(len(st["events"]))
-    real(st, mult)
+    real(st, mult, s)
     C.record_time("storm_totals", "1b-1d data", (time.time() - t1) / 60)
     log(f"=== Step 1 ended ({(time.time() - t0) / 60:.1f} min) ===")
 

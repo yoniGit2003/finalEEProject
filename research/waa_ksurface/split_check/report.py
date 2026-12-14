@@ -5,6 +5,7 @@
 A step whose tables are missing is reported as "not run". NOTES holds what did not go as written (filled by hand after
 the runs, from the logs).
 """
+import numpy as np
 import pandas as pd
 
 from research.common.report import md_table, rel
@@ -12,24 +13,35 @@ from research.common.save import save
 from research.waa_ksurface.split_check import paths as P
 
 NOTES = [
-    "**The 1a fake gate FAILED, and the cause is a defect in this check's own code (found by the one logged diagnostic).** "
-    "`split_check/common.py`, `totals()`, sums S_A = Σ (A − c) over the scored bins WITHOUT the factor 5/60 h that S_ITU, "
-    "S_sqrt and T carry (the rule says S_A = Σ (A − c) · 5/60). S_A is therefore 12 times too large and every gamma comes out "
-    "12 times too large. Diagnostic case A (S_A = the path alone, no noise, the true rain, so gamma must be 1) returns "
-    "11.98 / 11.96 (28 / 38 GHz), i.e. 12 × 0.998 / 0.996. The synthetic code check did not catch it because it builds "
-    "S_A directly, not through `totals()`.",
-    "**By the rules this is a STOP:** a failed gate is not patched to continue. The defect is NOT fixed. Steps 1b-1d, 2 and "
-    "3 were not run; no real gamma, no rain total and no grid fit exists. The code of Steps 2 and 3 "
-    "(`rain_totals.py`, `kwet_grid.py`) is written and committed but has never been run.",
-    "**Information only (arithmetic on the saved gate table, not a pass):** the Huber regression with a MAD scale is "
-    "scale-equivariant, so multiplying S_A by 5/60 divides every gamma by exactly 12. The gating medians would then be "
-    "0.946 / 0.948 (28 / 38 GHz, sigma_c 0.18) and 0.915 / 0.948 (sigma_c 0.26), inside 0.85-1.15. The fake gamma of "
-    "38 GHz links >= 3 km would be 0.65-0.70 (5-95 % down to 0.14-0.19). Whether to apply the one-line fix and rerun "
-    "Step 1 from 1a is the user's decision.",
-    "The gate run is otherwise as written: 10 replicates (seeds 9800-9809), sigma_c 0.18 and 0.26 with the same random "
-    "numbers, the per-bin sd 0.7 variant; 2.8 min. The diagnostic (logged and committed before it was run, 4ba5de4) "
-    "also shows (all on the ×12 scale): case C (S_A = the frozen-equation W alone) gives gamma 0.08 / 0.15 (28 / 38 GHz); "
-    "from case B (full fake A − c, true rain) to case D (the same with the T1 radar error) gamma moves by −0.46 / +1.29.",
+    "**First run (1e287da): the 1a gate failed on a defect of this check's own code.** `totals()` summed S_A without the "
+    "factor 5/60 h, so every gamma was 12 times too large (diagnostic case A: 11.98 / 11.96 for a true 1). STOP, reported; "
+    "the fix was approved by the user and logged before the rerun (e3c60f9) as a code correction, with two new code checks "
+    "(a hand-computed unit test of `totals()` and the synthetic regression routed through `totals()`; the old code would "
+    "fail the unit test: S_A 1.8 instead of 0.15) and the >= 3 km usability rule. **Disclosure:** the gate values divided by "
+    "12 (0.915-0.948) were seen before the rerun.",
+    "Everything below is the rerun from 1a, as pre-registered, through Step 3.",
+]
+EXTRA_NOTES = [
+    "**A second code defect, found in the rerun's output by reading it (no check caught it).** `storm_totals.real()` stored the "
+    "regressions by quantity name only, so the >= 3 km gamma_data overwrote the all-links gamma_data before the 1c "
+    "differences were taken: the two \"gamma_data − gamma_model (frozen equation)\" rows came out 0.719 (28 GHz) and 1.354 "
+    "(38 GHz) instead of 0.255 and 0.337. Logged before the fix (9f2b6d9); fixed by keying on (quantity, link set); Step 1 "
+    "rerun in full (14:30-14:34). Only those two rows changed (every other value identical to 1e-12); their reading "
+    "(\"model path too small\") is the same before and after. Steps 2 and 3 do not use this code and were not rerun.",
+    "1a: the 38 GHz >= 3 km subset has 4 links (94 link-events); its fake median is 0.69 / 0.64, so its 1b gamma is marked "
+    "\"not usable\" (information only), per the addition. 28 GHz >= 3 km (51 links) is usable (0.965 / 0.958).",
+    "1c: the Part 1 equation file is present and all 4 563 link-events have a stored a_link, so its \"subset\" is all link-events "
+    "and its gamma_data equals the all-links gamma_data.",
+    "1d / Step 2 gauge reference: no 38 GHz gauge link-event is >= 3 km (row n = 0); 28 GHz has 4 links >= 3 km.",
+    "Step 2: every scored bin was retrieved by every variant (1 354 791 of 1 354 791); minutes clipped at 200 mm/h: "
+    "(i) 123, (ii) 12, (iii) 43, (iv) 271; 1 min A − c from the 1 min value in 6 762 809 minutes, from the 5 min bin in 13 234.",
+    "Step 3: `a8_name.setting()` holds 8 836 link-events (the A7 setting); the fit uses the learning events through `use`, "
+    "exactly as step 8. Two fits did not converge: (1.74, 3), which is step 8's own gauge fit (recorded non-converged in "
+    "step 8 too; reproduced exactly), and (5, 6), stopped at maxiter 300. The 3 dB bound is reached by the F increment "
+    "10 → 20 mm/h in both bands in the fits (5, 3) and (10.92, 3); no increment is on a bound at 6 dB.",
+    "Step 3 reading as written: F(20) varies by 1.80 / 2.76 dB (28 / 38 GHz) across the six fits, but the loss (RMS form) "
+    "varies by 0.00575 dB, not below 0.0029, so the rule returns \"determined on this grid\". The per-k_wet table in the summary is "
+    "information only (no reading).",
 ]
 
 
@@ -37,48 +49,96 @@ def opt(path):
     return pd.read_csv(path) if path.exists() else None
 
 
+def f3(v):
+    return "" if v is None or (isinstance(v, float) and not np.isfinite(v)) else f"{v:.3f}"
+
+
 def main():
+    gate, gam, rt, kg = opt(P.ST_FAKE_GATE), opt(P.ST_GAMMA), opt(P.RT_TABLE), opt(P.KG_FITS)
     L = ["# Split check: is the path ITU-size over whole storms, and is the heavy-rain WAA determined?\n",
-         "Rules: `docs/waa_ksurface/decisions.md`, \"Split check\" (committed f8a7d5e before any code was run; the diagnostic entry "
-         "4ba5de4 before the diagnostic). TRAIN only (14 learning events, 4 563 link-events, 28 and 38 GHz); VAL and TEST not "
-         "opened; no frozen file edited. Code `research/waa_ksurface/split_check/`.\n",
+         "Rules: `docs/waa_ksurface/decisions.md`, \"Split check\" (f8a7d5e, before any code; the diagnostic 4ba5de4; the code "
+         "correction and additions e3c60f9, before the rerun). TRAIN only (14 learning events, 4 563 link-events, 28 and "
+         "38 GHz); VAL and TEST not opened; no frozen file edited. Code `research/waa_ksurface/split_check/`.\n",
          "## Summary\n"]
-    gate = opt(P.ST_FAKE_GATE)
-    gam = opt(P.ST_GAMMA)
-    rt = opt(P.RT_TABLE)
-    kg = opt(P.KG_FITS)
-    status = []
+    # ---- Step 1 summary
     if gate is not None:
-        g = gate[gate.gating]
-        ok = bool(g["within_0.85_1.15"].all())
-        status.append({"part": "1a fake gate (P_true = 1.0 x ITU)", "result": "PASS" if ok else "**FAIL → STOP**",
-                       "numbers": "; ".join(f"{r.band} sigma_c {r.sigma_c}: median gamma {r.median:.3f}" for r in g.itertuples())})
-    status.append({"part": "1b gamma_data (all links, >= 3 km)", "result": "done" if gam is not None else "not run (STOP at 1a)", "numbers": ""})
-    status.append({"part": "1c gamma_model, differences", "result": "done" if gam is not None else "not run (STOP at 1a)", "numbers": ""})
-    status.append({"part": "1d gauge link-events", "result": "done" if gam is not None else "not run (STOP at 1a)", "numbers": ""})
-    status.append({"part": "Step 2 rain totals", "result": "done" if rt is not None else "not run (STOP at 1a)", "numbers": ""})
-    status.append({"part": "Step 3 k_wet x F-bound grid", "result": "done" if kg is not None else "not run (STOP at 1a)", "numbers": ""})
-    L += [md_table(pd.DataFrame(status)), "",
-          "**Readings:** none. Every reading of the rules (path ITU-size / small / undecided; model path too small; heavy-rain "
-          "F determined or not) needs a step that was not run.\n",
-          "## What did not go as written\n"]
-    L += [f"{i + 1}. {n}" for i, n in enumerate(NOTES)] + [""]
-    L += ["## Details\n", "### Code check of the regression (synthetic data, known gamma 0.73)\n"]
+        g = gate[gate.variant == "T1"]
+        rows = [{"links": r.links, "band": r.band, "sigma_c": r.sigma_c, "fake median gamma": f3(r["median"]), "5-95 %": f"{r.p5:.3f} to {r.p95:.3f}",
+                 "links (n)": int(r.n_links), "gate / use": ("gate: " + ("pass" if r["within_0.85_1.15"] else "FAIL")) if r.gating
+                 else ("usable" if r.usable_in_1b else "not usable")} for _, r in g.iterrows()]
+        ok = bool(gate[gate.gating]["within_0.85_1.15"].all())
+        L += [f"### Step 1a: fake gate (P_true = 1.0 × ITU), 10 replicates: **{'PASS' if ok else 'FAIL → STOP'}**\n", md_table(pd.DataFrame(rows)), ""]
+    if gam is not None:
+        show = gam[["step", "band", "quantity", "links", "value", "90 % lo", "90 % hi", "links_n", "link_events", "reading"]].copy()
+        for c in ("value", "90 % lo", "90 % hi"):
+            show[c] = show[c].map(f3)
+        L += ["### Step 1b-1d: gamma (storm-total path loss / ITU, part growing with L), 90 % event-bootstrap interval\n", md_table(show), ""]
+    else:
+        L += ["### Step 1b-1d: not run\n"]
+    if rt is not None:
+        r = rt.copy()
+        r["value"] = r.apply(lambda x: "" if not np.isfinite(x["ratio - 1"]) else f"{x['ratio - 1']:+.2f} ({x['90 % lo']:+.2f} to {x['90 % hi']:+.2f}) n={x.link_events}", axis=1)
+        piv = r.pivot_table(index=["reference", "band", "length class"], columns="variant", values="value", aggfunc="first", sort=False).reset_index()
+        L += ["### Step 2: rain totals, Σ retrieved / Σ reference − 1 (90 % event-bootstrap interval, n = link-events)\n", md_table(piv), ""]
+    else:
+        L += ["### Step 2: not run\n"]
+    if kg is not None:
+        cols = ["1/k_wet label (min)", "f_inc_max_db", "RMS form sqrt(2 loss) (dB)", "converged"] + [c for c in kg.columns if c.startswith("F ")]
+        k = kg[cols].copy()
+        L += ["### Step 3: k_wet × F-bound grid (F at the extension knots; loss in its RMS form)\n", md_table(k.round(4)), ""]
+        lr = float(kg["RMS form sqrt(2 loss) (dB)"].max() - kg["RMS form sqrt(2 loss) (dB)"].min())
+        rd = []
+        for band in ("28 GHz", "38 GHz"):
+            c = f"F {band} @20 (dB)"
+            fr = float(kg[c].max() - kg[c].min())
+            rd.append({"band": band, "F(20) range over the grid (dB)": round(fr, 3), "loss range (dB)": round(lr, 5),
+                       "reading": "heavy-rain F not determined" if (fr > 1.0 and lr < 0.0029) else "heavy-rain F determined on this grid"})
+        L += [md_table(pd.DataFrame(rd)), ""]
+        inf = []
+        for lab, g in kg.groupby("1/k_wet label (min)", sort=False):
+            a3, a6 = g[g.f_inc_max_db == 3.0].iloc[0], g[g.f_inc_max_db == 6.0].iloc[0]
+            inf.append({"1/k_wet (min)": lab, "loss(6) − loss(3), RMS form (dB)": round(a6["RMS form sqrt(2 loss) (dB)"] - a3["RMS form sqrt(2 loss) (dB)"], 5),
+                        "F 28 GHz @20: 3 → 6 dB bound": f"{a3['F 28 GHz @20 (dB)']:.2f} → {a6['F 28 GHz @20 (dB)']:.2f}",
+                        "F 38 GHz @20: 3 → 6 dB bound": f"{a3['F 38 GHz @20 (dB)']:.2f} → {a6['F 38 GHz @20 (dB)']:.2f}"})
+        L += ["Information only (no reading): the bound change at each fixed k_wet.\n", md_table(pd.DataFrame(inf)), ""]
+    else:
+        L += ["### Step 3: not run\n"]
+    L += ["## What did not go as written\n"] + [f"{i + 1}. {n}" for i, n in enumerate(NOTES + EXTRA_NOTES)] + [""]
+    # ---- details
+    L += ["## Details\n"]
     cc = opt(P.ST_CODECHECK)
     if cc is not None:
-        L += [md_table(cc), ""]
+        L += ["### Code checks of Step 1 (unit test of totals(); regression through totals(), known gamma 0.73)\n", md_table(cc), ""]
     if gate is not None:
-        L += ["### 1a fake gate: median gamma over 10 replicates (as computed, i.e. with the 12x defect)\n",
-              md_table(gate.round(4)), "", f"Every replicate: `{rel(P.ST_FAKE_RUNS)}`.\n"]
+        L += ["### 1a: every variant and subset (median over 10 replicates)\n", md_table(gate.round(4)), "", f"Every replicate: `{rel(P.ST_FAKE_RUNS)}`.\n"]
+    co = opt(P.ST_COEF)
+    if co is not None:
+        L += ["### 1b-1d: every coefficient (point value and 90 % interval)\n", md_table(co.round(4)), ""]
+    gl = opt(P.ST_GAUGE_LINKS)
+    if gl is not None:
+        L += ["### 1d: gauge link-events per band and length class\n", md_table(gl), ""]
+    fc = opt(P.RT_FORWARD)
+    if fc is not None:
+        L += ["### Step 2: forward code check (5 min, all 4 563 link-events)\n", md_table(fc), ""]
+    if rt is not None:
+        L += ["### Step 2: full table\n", md_table(rt.round(4)), ""]
+    kc = opt(P.KG_CHECK)
+    if kc is not None:
+        L += ["### Step 3: code check (reproduction of step 8's stored fits)\n", md_table(kc), ""]
+    if kg is not None:
+        L += ["### Step 3: every fit\n", md_table(kg.round(5).T.reset_index().rename(columns={"index": "quantity"})), ""]
+    kb = opt(P.KG_BOUNDS)
+    if kb is not None:
+        L += ["### Step 3: increments that end on their bound (within 1e-6)\n", md_table(kb) if len(kb) else "none", ""]
     dg = opt(P.TABLES / "gate_diagnostic.csv")
     if dg is not None:
-        L += ["### The one diagnostic (replicate 0; as computed, with the 12x defect)\n",
-              "A = path only (L × 1.0 ITU on the true 1 min rain, no noise), true 5 min rain; B = full fake A − c, true rain; "
-              "C = W only; D = full fake A − c, radar with the T1 error (sigma_c 0.26).\n", md_table(dg.round(4)), ""]
+        L += ["### First run's diagnostic (before the fix; S_A 12x too large)\n", md_table(dg.round(4)), ""]
     rtm = opt(P.RUNTIMES)
     if rtm is not None:
         L += ["### Run times\n", md_table(rtm), ""]
-    L += ["Logs: `research/waa_ksurface/outputs/split_check/reports/storm_totals_terminal.log`, `gate_diagnostic_terminal.log`.\n"]
+    if (P.FIGURES / "storm_totals_gamma.png").exists():
+        L += [f"Figure: `{rel(P.ST_FIGURE)}.png`.\n"]
+    L += ["Logs: `research/waa_ksurface/outputs/split_check/reports/*_terminal.log`.\n"]
     save("\n".join(L) + "\n", P.REPORT)
     print(f"report written: {rel(P.REPORT)}")
 

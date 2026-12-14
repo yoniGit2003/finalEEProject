@@ -1,4 +1,8 @@
 script,part,minutes,finished
-storm_totals,code check,0.0,2026-12-14 13:37
-storm_totals,1a fake gate,2.79,2026-12-14 13:40
 gate_diagnostic,"replicate 0, four cases",0.54,2026-12-14 13:41
+rain_totals,forward check,0.39,2026-12-14 14:09
+rain_totals,inversion,15.28,2026-12-14 14:24
+kwet_grid,six fits,5.3,2026-12-14 14:29
+storm_totals,code check,0.0,2026-12-14 14:30
+storm_totals,1a fake gate,1.03,2026-12-14 14:31
+storm_totals,1b-1d data,2.79,2026-12-14 14:33

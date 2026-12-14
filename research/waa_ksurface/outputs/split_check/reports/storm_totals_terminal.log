@@ -38,3 +38,116 @@
 13:40:02 === 1a fake gate: FAIL ===
 13:40:02 === STOP: 1b-1d, Step 2 and Step 3 are not run ===
 === exit 3 at Mon 12/14/2026 13:40:04.35 === 
+=== launcher started Mon 12/14/2026 14:03:59.92 (args storm_totals --check) === 
+14:04:12 === split check, Step 1: storm totals ===
+14:04:12    code check (unit test of totals(): S_A): error 0.00e+00, tolerance 1e-12: pass
+14:04:12    code check (unit test of totals(): S_ITU): error 0.00e+00, tolerance 1e-12: pass
+14:04:12    code check (unit test of totals(): S_sqrt): error 0.00e+00, tolerance 1e-12: pass
+14:04:12    code check (unit test of totals(): T): error 0.00e+00, tolerance 1e-12: pass
+14:04:12    code check (regression through totals(): exact): error 8.88e-16, tolerance 1e-06: pass
+14:04:12    code check (regression through totals(): noise 0.01 + 5 % gross outliers): error 3.90e-05, tolerance 0.01: pass
+=== exit 0 at Mon 12/14/2026 14:04:13.36 === 
+=== launcher started Mon 12/14/2026 14:04:18.58 (args storm_totals) === 
+14:04:28 === split check, Step 1: storm totals ===
+14:04:28    code check (unit test of totals(): S_A): error 0.00e+00, tolerance 1e-12: pass
+14:04:28    code check (unit test of totals(): S_ITU): error 0.00e+00, tolerance 1e-12: pass
+14:04:28    code check (unit test of totals(): S_sqrt): error 0.00e+00, tolerance 1e-12: pass
+14:04:28    code check (unit test of totals(): T): error 0.00e+00, tolerance 1e-12: pass
+14:04:28    code check (regression through totals(): exact): error 8.88e-16, tolerance 1e-06: pass
+14:04:28    code check (regression through totals(): noise 0.01 + 5 % gross outliers): error 3.90e-05, tolerance 0.01: pass
+14:04:31 setting: 4563 link-events, 14 events, 1354791 scored bins (0.1 min)
+14:04:39    1a replicate 1 / 10: 28 GHz s0.18 0.991, 38 GHz s0.18 1.055, 28 GHz s0.26 0.978, 38 GHz s0.26 1.067
+14:04:45    1a replicate 2 / 10: 28 GHz s0.18 1.156, 38 GHz s0.18 1.203, 28 GHz s0.26 1.142, 38 GHz s0.26 1.183
+14:04:51    1a replicate 3 / 10: 28 GHz s0.18 1.045, 38 GHz s0.18 0.984, 28 GHz s0.26 1.035, 38 GHz s0.26 0.987
+14:04:57    1a replicate 4 / 10: 28 GHz s0.18 0.873, 38 GHz s0.18 0.889, 28 GHz s0.26 0.872, 38 GHz s0.26 0.899
+14:05:03    1a replicate 5 / 10: 28 GHz s0.18 0.641, 38 GHz s0.18 0.683, 28 GHz s0.26 0.609, 38 GHz s0.26 0.667
+14:05:09    1a replicate 6 / 10: 28 GHz s0.18 1.002, 38 GHz s0.18 1.028, 28 GHz s0.26 0.945, 38 GHz s0.26 0.983
+14:05:16    1a replicate 7 / 10: 28 GHz s0.18 0.724, 38 GHz s0.18 0.661, 28 GHz s0.26 0.707, 38 GHz s0.26 0.664
+14:05:22    1a replicate 8 / 10: 28 GHz s0.18 0.900, 38 GHz s0.18 0.913, 28 GHz s0.26 0.884, 38 GHz s0.26 0.912
+14:05:28    1a replicate 9 / 10: 28 GHz s0.18 1.163, 38 GHz s0.18 1.201, 28 GHz s0.26 1.140, 38 GHz s0.26 1.207
+14:05:35    1a replicate 10 / 10: 28 GHz s0.18 0.871, 38 GHz s0.18 0.787, 28 GHz s0.26 0.822, 38 GHz s0.26 0.748
+                variant      links    band  sigma_c    median        p5       p95  reps  n_links  link_events  gating  within_0.85_1.15  usable_in_1b
+0                    T1  all links  28 GHz     0.18  0.945886  0.678133  1.159990    10      113         2899    True              True          True
+1                    T1    >= 3 km  28 GHz     0.18  0.965156  0.662340  1.215442    10       51         1285   False              True          True
+2                    T1  all links  38 GHz     0.18  0.948344  0.671036  1.202316    10       74         1664    True              True          True
+3                    T1    >= 3 km  38 GHz     0.18  0.694607  0.187784  1.205157    10        4           94   False             False         False
+4   T1 + per-bin sd 0.7  all links  28 GHz     0.18  0.931836  0.683478  1.155810    10      113         2899   False              True          True
+5   T1 + per-bin sd 0.7    >= 3 km  28 GHz     0.18  0.970928  0.625741  1.222601    10       51         1285   False              True          True
+6   T1 + per-bin sd 0.7  all links  38 GHz     0.18  0.976052  0.693052  1.223061    10       74         1664   False              True          True
+7   T1 + per-bin sd 0.7    >= 3 km  38 GHz     0.18  0.610749  0.156252  1.070849    10        4           94   False             False         False
+8                    T1  all links  28 GHz     0.26  0.914592  0.653294  1.140956    10      113         2899    True              True          True
+9                    T1    >= 3 km  28 GHz     0.26  0.958325  0.615482  1.216222    10       51         1285   False              True          True
+10                   T1  all links  38 GHz     0.26  0.947742  0.665763  1.195824    10       74         1664    True              True          True
+11                   T1    >= 3 km  38 GHz     0.26  0.644726  0.163268  1.088285    10        4           94   False             False         False
+12  T1 + per-bin sd 0.7  all links  28 GHz     0.26  0.911339  0.662113  1.140446    10      113         2899   False              True          True
+13  T1 + per-bin sd 0.7    >= 3 km  28 GHz     0.26  0.950475  0.581302  1.220385    10       51         1285   False              True          True
+14  T1 + per-bin sd 0.7  all links  38 GHz     0.26  0.974610  0.686863  1.213893    10       74         1664   False              True          True
+15  T1 + per-bin sd 0.7    >= 3 km  38 GHz     0.26  0.628957  0.142585  1.010962    10        4           94   False             False         False
+14:05:35 === 1a fake gate: PASS ===
+14:05:49    Part 1 equation: file present; 4563 of 4563 link-events have a stored a_link
+14:06:09    1b 28 GHz gamma_data (all links): gamma 0.833 (90 % 0.662 to 1.020); 2899 link-events; 19 s
+14:06:21    1b 28 GHz gamma_data (>= 3 km): gamma 1.297 (90 % 0.928 to 1.544); 1285 link-events; 12 s
+14:06:37    1c 28 GHz gamma_model (frozen equation) (all links): gamma 0.578 (90 % 0.571 to 0.587); 2899 link-events; 16 s
+14:06:44    1d 28 GHz gamma_data, City gauge rain (gauge link-events): gamma 0.753 (90 % 0.594 to 0.852); 462 link-events; 7 s
+14:07:02    1c 28 GHz gamma_data (Part 1 subset) (all links, a_link stored): gamma 0.833 (90 % 0.662 to 1.020); 2899 link-events; 18 s
+14:07:20    1c 28 GHz gamma_model (Part 1 equation) (all links, a_link stored): gamma 0.623 (90 % 0.601 to 0.649); 2899 link-events; 18 s
+14:07:33    1b 38 GHz gamma_data (all links): gamma 0.901 (90 % 0.766 to 1.056); 1664 link-events; 12 s
+14:07:45    1b 38 GHz gamma_data (>= 3 km): gamma 1.918 (90 % 1.102 to 2.896); 94 link-events; 12 s
+14:07:58    1c 38 GHz gamma_model (frozen equation) (all links): gamma 0.564 (90 % 0.555 to 0.573); 1664 link-events; 13 s
+14:08:05    1d 38 GHz gamma_data, City gauge rain (gauge link-events): gamma 1.425 (90 % 1.213 to 1.681); 511 link-events; 7 s
+14:08:16    1c 38 GHz gamma_data (Part 1 subset) (all links, a_link stored): gamma 0.901 (90 % 0.766 to 1.056); 1664 link-events; 10 s
+14:08:29    1c 38 GHz gamma_model (Part 1 equation) (all links, a_link stored): gamma 0.711 (90 % 0.674 to 0.745); 1664 link-events; 13 s
+14:08:30 === Step 1 ended (4.0 min) ===
+=== exit 0 at Mon 12/14/2026 14:08:31.46 === 
+=== launcher started Mon 12/14/2026 14:29:55.85 (args storm_totals) === 
+14:30:05 === split check, Step 1: storm totals ===
+14:30:05    code check (unit test of totals(): S_A): error 0.00e+00, tolerance 1e-12: pass
+14:30:05    code check (unit test of totals(): S_ITU): error 0.00e+00, tolerance 1e-12: pass
+14:30:05    code check (unit test of totals(): S_sqrt): error 0.00e+00, tolerance 1e-12: pass
+14:30:05    code check (unit test of totals(): T): error 0.00e+00, tolerance 1e-12: pass
+14:30:05    code check (regression through totals(): exact): error 8.88e-16, tolerance 1e-06: pass
+14:30:05    code check (regression through totals(): noise 0.01 + 5 % gross outliers): error 3.90e-05, tolerance 0.01: pass
+14:30:07 setting: 4563 link-events, 14 events, 1354791 scored bins (0.0 min)
+14:30:14    1a replicate 1 / 10: 28 GHz s0.18 0.991, 38 GHz s0.18 1.055, 28 GHz s0.26 0.978, 38 GHz s0.26 1.067
+14:30:21    1a replicate 2 / 10: 28 GHz s0.18 1.156, 38 GHz s0.18 1.203, 28 GHz s0.26 1.142, 38 GHz s0.26 1.183
+14:30:27    1a replicate 3 / 10: 28 GHz s0.18 1.045, 38 GHz s0.18 0.984, 28 GHz s0.26 1.035, 38 GHz s0.26 0.987
+14:30:32    1a replicate 4 / 10: 28 GHz s0.18 0.873, 38 GHz s0.18 0.889, 28 GHz s0.26 0.872, 38 GHz s0.26 0.899
+14:30:38    1a replicate 5 / 10: 28 GHz s0.18 0.641, 38 GHz s0.18 0.683, 28 GHz s0.26 0.609, 38 GHz s0.26 0.667
+14:30:44    1a replicate 6 / 10: 28 GHz s0.18 1.002, 38 GHz s0.18 1.028, 28 GHz s0.26 0.945, 38 GHz s0.26 0.983
+14:30:51    1a replicate 7 / 10: 28 GHz s0.18 0.724, 38 GHz s0.18 0.661, 28 GHz s0.26 0.707, 38 GHz s0.26 0.664
+14:30:57    1a replicate 8 / 10: 28 GHz s0.18 0.900, 38 GHz s0.18 0.913, 28 GHz s0.26 0.884, 38 GHz s0.26 0.912
+14:31:03    1a replicate 9 / 10: 28 GHz s0.18 1.163, 38 GHz s0.18 1.201, 28 GHz s0.26 1.140, 38 GHz s0.26 1.207
+14:31:09    1a replicate 10 / 10: 28 GHz s0.18 0.871, 38 GHz s0.18 0.787, 28 GHz s0.26 0.822, 38 GHz s0.26 0.748
+                variant      links    band  sigma_c    median        p5       p95  reps  n_links  link_events  gating  within_0.85_1.15  usable_in_1b
+0                    T1  all links  28 GHz     0.18  0.945886  0.678133  1.159990    10      113         2899    True              True          True
+1                    T1    >= 3 km  28 GHz     0.18  0.965156  0.662340  1.215442    10       51         1285   False              True          True
+2                    T1  all links  38 GHz     0.18  0.948344  0.671036  1.202316    10       74         1664    True              True          True
+3                    T1    >= 3 km  38 GHz     0.18  0.694607  0.187784  1.205157    10        4           94   False             False         False
+4   T1 + per-bin sd 0.7  all links  28 GHz     0.18  0.931836  0.683478  1.155810    10      113         2899   False              True          True
+5   T1 + per-bin sd 0.7    >= 3 km  28 GHz     0.18  0.970928  0.625741  1.222601    10       51         1285   False              True          True
+6   T1 + per-bin sd 0.7  all links  38 GHz     0.18  0.976052  0.693052  1.223061    10       74         1664   False              True          True
+7   T1 + per-bin sd 0.7    >= 3 km  38 GHz     0.18  0.610749  0.156252  1.070849    10        4           94   False             False         False
+8                    T1  all links  28 GHz     0.26  0.914592  0.653294  1.140956    10      113         2899    True              True          True
+9                    T1    >= 3 km  28 GHz     0.26  0.958325  0.615482  1.216222    10       51         1285   False              True          True
+10                   T1  all links  38 GHz     0.26  0.947742  0.665763  1.195824    10       74         1664    True              True          True
+11                   T1    >= 3 km  38 GHz     0.26  0.644726  0.163268  1.088285    10        4           94   False             False         False
+12  T1 + per-bin sd 0.7  all links  28 GHz     0.26  0.911339  0.662113  1.140446    10      113         2899   False              True          True
+13  T1 + per-bin sd 0.7    >= 3 km  28 GHz     0.26  0.950475  0.581302  1.220385    10       51         1285   False              True          True
+14  T1 + per-bin sd 0.7  all links  38 GHz     0.26  0.974610  0.686863  1.213893    10       74         1664   False              True          True
+15  T1 + per-bin sd 0.7    >= 3 km  38 GHz     0.26  0.628957  0.142585  1.010962    10        4           94   False             False         False
+14:31:09 === 1a fake gate: PASS ===
+14:31:23    Part 1 equation: file present; 4563 of 4563 link-events have a stored a_link
+14:31:39    1b 28 GHz gamma_data (all links): gamma 0.833 (90 % 0.662 to 1.020); 2899 link-events; 17 s
+14:31:51    1b 28 GHz gamma_data (>= 3 km): gamma 1.297 (90 % 0.928 to 1.544); 1285 link-events; 12 s
+14:32:07    1c 28 GHz gamma_model (frozen equation) (all links): gamma 0.578 (90 % 0.571 to 0.587); 2899 link-events; 16 s
+14:32:14    1d 28 GHz gamma_data, City gauge rain (gauge link-events): gamma 0.753 (90 % 0.594 to 0.852); 462 link-events; 8 s
+14:32:33    1c 28 GHz gamma_data (Part 1 subset) (all links, a_link stored): gamma 0.833 (90 % 0.662 to 1.020); 2899 link-events; 19 s
+14:32:53    1c 28 GHz gamma_model (Part 1 equation) (all links, a_link stored): gamma 0.623 (90 % 0.601 to 0.649); 2899 link-events; 20 s
+14:33:04    1b 38 GHz gamma_data (all links): gamma 0.901 (90 % 0.766 to 1.056); 1664 link-events; 11 s
+14:33:15    1b 38 GHz gamma_data (>= 3 km): gamma 1.918 (90 % 1.102 to 2.896); 94 link-events; 11 s
+14:33:27    1c 38 GHz gamma_model (frozen equation) (all links): gamma 0.564 (90 % 0.555 to 0.573); 1664 link-events; 12 s
+14:33:34    1d 38 GHz gamma_data, City gauge rain (gauge link-events): gamma 1.425 (90 % 1.213 to 1.681); 511 link-events; 7 s
+14:33:44    1c 38 GHz gamma_data (Part 1 subset) (all links, a_link stored): gamma 0.901 (90 % 0.766 to 1.056); 1664 link-events; 11 s
+14:33:56    1c 38 GHz gamma_model (Part 1 equation) (all links, a_link stored): gamma 0.711 (90 % 0.674 to 0.745); 1664 link-events; 12 s
+14:33:57 === Step 1 ended (3.9 min) ===
+=== exit 0 at Mon 12/14/2026 14:33:57.89 === 

@@ -27,3 +27,35 @@ UnicodeEncodeError: 'charmap' codec can't encode character '\u2192' in position 
 === launcher started Mon 12/14/2026 13:42:36.59 (args report) === 
 report written: research/waa_ksurface/outputs/split_check/reports/split_check.md
 === exit 0 at Mon 12/14/2026 13:42:40.14 === 
+=== launcher started Mon 12/14/2026 14:34:35.29 (args report) === 
+Traceback (most recent call last):
+  File "<frozen runpy>", line 189, in _run_module_as_main
+  File "<frozen runpy>", line 159, in _get_module_details
+  File "<frozen importlib._bootstrap_external>", line 1133, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1063, in source_to_code
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "C:\Users\yonic\PycharmProjects\finalEEProject\research\waa_ksurface\split_check\report.py", line 103
+    L += ["Information only (no reading): the bound change at each fixed k_wet.
+          ^
+SyntaxError: unterminated string literal (detected at line 103)
+=== exit 1 at Mon 12/14/2026 14:34:35.40 === 
+=== launcher started Mon 12/14/2026 14:34:44.93 (args report) === 
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\yonic\PycharmProjects\finalEEProject\research\waa_ksurface\split_check\report.py", line 147, in <module>
+    main()
+  File "C:\Users\yonic\PycharmProjects\finalEEProject\research\waa_ksurface\split_check\report.py", line 66, in main
+    rows = [{"links": r.links, "band": r.band, "sigma_c": r.sigma_c, "fake median gamma": f3(r.median), "5-95 %": f"{r.p5:.3f} to {r.p95:.3f}",
+                                                                                          ^^^^^^^^^^^^
+  File "C:\Users\yonic\PycharmProjects\finalEEProject\research\waa_ksurface\split_check\report.py", line 53, in f3
+    return "" if v is None or (isinstance(v, float) and not np.isfinite(v)) else f"{v:.3f}"
+                                                                                   ^^^^^^^
+TypeError: unsupported format string passed to method.__format__
+=== exit 1 at Mon 12/14/2026 14:34:46.39 === 
+=== launcher started Mon 12/14/2026 14:34:54.03 (args report) === 
+report written: research/waa_ksurface/outputs/split_check/reports/split_check.md
+=== exit 0 at Mon 12/14/2026 14:34:55.66 === 
+=== launcher started Mon 12/14/2026 14:35:09.31 (args report) === 
+report written: research/waa_ksurface/outputs/split_check/reports/split_check.md
+=== exit 0 at Mon 12/14/2026 14:35:11.07 === 

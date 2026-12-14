@@ -77,7 +77,7 @@ def totals(st, y5, R5, bins=None, itu_1min=None, sqrt_1min=None):
 
     def s(v):
         return np.bincount(bl[use], weights=v[use], minlength=n)
-    t = pd.DataFrame({"S_A": s(np.nan_to_num(y5)), "S_ITU": s(itu), "S_sqrt": s(sq), "T": s(np.full(len(bl), H)),
+    t = pd.DataFrame({"S_A": s(np.nan_to_num(y5) * H), "S_ITU": s(itu), "S_sqrt": s(sq), "T": s(np.full(len(bl), H)),
                       "nbins": np.bincount(bl[use], minlength=n)})
     t["L"] = st["L"]
     t["event"] = st["ev_le"]

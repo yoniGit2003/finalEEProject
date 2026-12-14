@@ -1,0 +1,79 @@
+=== launcher started Mon 12/14/2026 14:08:31.53 (args rain_totals) === 
+14:08:41 === split check, Step 2: rain totals by link length ===
+14:08:54    forward check (i) frozen equation: 4.44e-16 dB -> pass
+14:08:58    forward check (ii) frozen WAA, ITU path: 1.42e-14 dB -> pass
+14:09:03    forward check (iii) F held above 3.2 mm/h, frozen k, ITU path: 7.11e-15 dB -> pass
+14:09:04    forward check (iv) no WAA, ITU path: 7.11e-15 dB -> pass
+14:09:05    1 min A - c: 6762809 minutes from the 1 min value, 13234 from the 5 min bin
+14:14:49    (i) frozen equation: retrieved; 123 minutes clipped at 200 mm/h (5.7 min)
+14:18:57    (ii) frozen WAA, ITU path: retrieved; 12 minutes clipped at 200 mm/h (4.1 min)
+14:23:14    (iii) F held above 3.2 mm/h, frozen k, ITU path: retrieved; 43 minutes clipped at 200 mm/h (4.3 min)
+14:24:20    (iv) no WAA, ITU path: retrieved; 271 minutes clipped at 200 mm/h (1.1 min)
+14:24:22    bins scored by every variant: 1354791 of 1354791 scored
+                     reference                                          variant    band length class  link_events  links  events  retrieved (mm)  reference (mm)  ratio - 1  90 % lo  90 % hi
+0                  radar / g_e                              (i) frozen equation  28 GHz       < 1 km          429     17      14       14381.072        5331.274      1.697    1.411    2.029
+1                  radar / g_e                              (i) frozen equation  28 GHz       1-3 km         1185     45      14       26139.742       13347.297      0.958    0.787    1.190
+2                  radar / g_e                              (i) frozen equation  28 GHz      >= 3 km         1285     51      14       21674.515       12295.646      0.763    0.608    0.963
+3                  radar / g_e                              (i) frozen equation  28 GHz  all lengths         2899    113      14       62195.329       30974.216      1.008    0.830    1.227
+4                  radar / g_e                              (i) frozen equation  38 GHz       < 1 km          497     24      14       12890.486        6123.136      1.105    0.892    1.375
+5                  radar / g_e                              (i) frozen equation  38 GHz       1-3 km         1073     46      14       22690.187       12507.117      0.814    0.690    0.985
+6                  radar / g_e                              (i) frozen equation  38 GHz      >= 3 km           94      4      14        1679.439         972.565      0.727    0.546    0.953
+7                  radar / g_e                              (i) frozen equation  38 GHz  all lengths         1664     74      14       37260.112       19602.817      0.901    0.760    1.093
+8                  radar / g_e                        (ii) frozen WAA, ITU path  28 GHz       < 1 km          429     17      14       10471.158        5331.274      0.964    0.805    1.192
+9                  radar / g_e                        (ii) frozen WAA, ITU path  28 GHz       1-3 km         1185     45      14       18066.156       13347.297      0.354    0.248    0.518
+10                 radar / g_e                        (ii) frozen WAA, ITU path  28 GHz      >= 3 km         1285     51      14       14183.167       12295.646      0.154    0.051    0.300
+11                 radar / g_e                        (ii) frozen WAA, ITU path  28 GHz  all lengths         2899    113      14       42720.480       30974.216      0.379    0.271    0.539
+12                 radar / g_e                        (ii) frozen WAA, ITU path  38 GHz       < 1 km          497     24      14        9574.784        6123.136      0.564    0.428    0.737
+13                 radar / g_e                        (ii) frozen WAA, ITU path  38 GHz       1-3 km         1073     46      14       15136.180       12507.117      0.210    0.138    0.325
+14                 radar / g_e                        (ii) frozen WAA, ITU path  38 GHz      >= 3 km           94      4      14        1041.305         972.565      0.071   -0.040    0.218
+15                 radar / g_e                        (ii) frozen WAA, ITU path  38 GHz  all lengths         1664     74      14       25752.268       19602.817      0.314    0.230    0.451
+16                 radar / g_e  (iii) F held above 3.2 mm/h, frozen k, ITU path  28 GHz       < 1 km          429     17      14       17957.551        5331.274      2.368    2.135    2.674
+17                 radar / g_e  (iii) F held above 3.2 mm/h, frozen k, ITU path  28 GHz       1-3 km         1185     45      14       21512.395       13347.297      0.612    0.496    0.778
+18                 radar / g_e  (iii) F held above 3.2 mm/h, frozen k, ITU path  28 GHz      >= 3 km         1285     51      14       15131.583       12295.646      0.231    0.126    0.373
+19                 radar / g_e  (iii) F held above 3.2 mm/h, frozen k, ITU path  28 GHz  all lengths         2899    113      14       54601.529       30974.216      0.763    0.645    0.926
+20                 radar / g_e  (iii) F held above 3.2 mm/h, frozen k, ITU path  38 GHz       < 1 km          497     24      14       16942.199        6123.136      1.767    1.609    1.969
+21                 radar / g_e  (iii) F held above 3.2 mm/h, frozen k, ITU path  38 GHz       1-3 km         1073     46      14       18389.207       12507.117      0.470    0.391    0.582
+22                 radar / g_e  (iii) F held above 3.2 mm/h, frozen k, ITU path  38 GHz      >= 3 km           94      4      14        1149.826         972.565      0.182    0.059    0.335
+23                 radar / g_e  (iii) F held above 3.2 mm/h, frozen k, ITU path  38 GHz  all lengths         1664     74      14       36481.231       19602.817      0.861    0.780    0.990
+24                 radar / g_e                            (iv) no WAA, ITU path  28 GHz       < 1 km          429     17      14       71874.174        5331.274     12.482   11.011   15.442
+25                 radar / g_e                            (iv) no WAA, ITU path  28 GHz       1-3 km         1185     45      14       58252.567       13347.297      3.364    2.903    4.174
+26                 radar / g_e                            (iv) no WAA, ITU path  28 GHz      >= 3 km         1285     51      14       29520.070       12295.646      1.401    1.137    1.844
+27                 radar / g_e                            (iv) no WAA, ITU path  28 GHz  all lengths         2899    113      14      159646.811       30974.216      4.154    3.671    5.118
+28                 radar / g_e                            (iv) no WAA, ITU path  38 GHz       < 1 km          497     24      14       61156.686        6123.136      8.988    7.949   10.744
+29                 radar / g_e                            (iv) no WAA, ITU path  38 GHz       1-3 km         1073     46      14       39019.008       12507.117      2.120    1.880    2.601
+30                 radar / g_e                            (iv) no WAA, ITU path  38 GHz      >= 3 km           94      4      14        1913.886         972.565      0.968    0.776    1.270
+31                 radar / g_e                            (iv) no WAA, ITU path  38 GHz  all lengths         1664     74      14      102089.580       19602.817      4.208    3.751    5.060
+32  City gauge (total >= 1 mm)                              (i) frozen equation  28 GHz       < 1 km          125      6      14        4526.826        1878.400      1.410    1.161    1.708
+33  City gauge (total >= 1 mm)                              (i) frozen equation  28 GHz       1-3 km          182      8      14        3857.350        1959.000      0.969    0.828    1.179
+34  City gauge (total >= 1 mm)                              (i) frozen equation  28 GHz      >= 3 km           81      4      14        1225.593         623.100      0.967    0.804    1.181
+35  City gauge (total >= 1 mm)                              (i) frozen equation  28 GHz  all lengths          388     18      14        9609.769        4460.500      1.154    0.975    1.378
+36  City gauge (total >= 1 mm)                              (i) frozen equation  38 GHz       < 1 km          218     12      14        6211.080        2993.400      1.075    0.872    1.352
+37  City gauge (total >= 1 mm)                              (i) frozen equation  38 GHz       1-3 km          253     11      14        6273.588        3183.300      0.971    0.854    1.124
+38  City gauge (total >= 1 mm)                              (i) frozen equation  38 GHz      >= 3 km            0      0       0             NaN             NaN        NaN      NaN      NaN
+39  City gauge (total >= 1 mm)                              (i) frozen equation  38 GHz  all lengths          471     23      14       12484.669        6176.700      1.021    0.871    1.205
+40  City gauge (total >= 1 mm)                        (ii) frozen WAA, ITU path  28 GHz       < 1 km          125      6      14        3285.329        1878.400      0.749    0.608    0.934
+41  City gauge (total >= 1 mm)                        (ii) frozen WAA, ITU path  28 GHz       1-3 km          182      8      14        2713.674        1959.000      0.385    0.288    0.536
+42  City gauge (total >= 1 mm)                        (ii) frozen WAA, ITU path  28 GHz      >= 3 km           81      4      14         816.375         623.100      0.310    0.178    0.477
+43  City gauge (total >= 1 mm)                        (ii) frozen WAA, ITU path  28 GHz  all lengths          388     18      14        6815.378        4460.500      0.528    0.413    0.680
+44  City gauge (total >= 1 mm)                        (ii) frozen WAA, ITU path  38 GHz       < 1 km          218     12      14        4600.447        2993.400      0.537    0.415    0.717
+45  City gauge (total >= 1 mm)                        (ii) frozen WAA, ITU path  38 GHz       1-3 km          253     11      14        4274.111        3183.300      0.343    0.275    0.447
+46  City gauge (total >= 1 mm)                        (ii) frozen WAA, ITU path  38 GHz      >= 3 km            0      0       0             NaN             NaN        NaN      NaN      NaN
+47  City gauge (total >= 1 mm)                        (ii) frozen WAA, ITU path  38 GHz  all lengths          471     23      14        8874.558        6176.700      0.437    0.351    0.554
+48  City gauge (total >= 1 mm)  (iii) F held above 3.2 mm/h, frozen k, ITU path  28 GHz       < 1 km          125      6      14        5155.627        1878.400      1.745    1.534    1.962
+49  City gauge (total >= 1 mm)  (iii) F held above 3.2 mm/h, frozen k, ITU path  28 GHz       1-3 km          182      8      14        3354.051        1959.000      0.712    0.611    0.864
+50  City gauge (total >= 1 mm)  (iii) F held above 3.2 mm/h, frozen k, ITU path  28 GHz      >= 3 km           81      4      14         868.114         623.100      0.393    0.269    0.552
+51  City gauge (total >= 1 mm)  (iii) F held above 3.2 mm/h, frozen k, ITU path  28 GHz  all lengths          388     18      14        9377.792        4460.500      1.102    0.941    1.286
+52  City gauge (total >= 1 mm)  (iii) F held above 3.2 mm/h, frozen k, ITU path  38 GHz       < 1 km          218     12      14        8311.005        2993.400      1.776    1.581    2.002
+53  City gauge (total >= 1 mm)  (iii) F held above 3.2 mm/h, frozen k, ITU path  38 GHz       1-3 km          253     11      14        5412.767        3183.300      0.700    0.630    0.798
+54  City gauge (total >= 1 mm)  (iii) F held above 3.2 mm/h, frozen k, ITU path  38 GHz      >= 3 km            0      0       0             NaN             NaN        NaN      NaN      NaN
+55  City gauge (total >= 1 mm)  (iii) F held above 3.2 mm/h, frozen k, ITU path  38 GHz  all lengths          471     23      14       13723.772        6176.700      1.222    1.127    1.347
+56  City gauge (total >= 1 mm)                            (iv) no WAA, ITU path  28 GHz       < 1 km          125      6      14       17284.239        1878.400      8.202    7.343    9.480
+57  City gauge (total >= 1 mm)                            (iv) no WAA, ITU path  28 GHz       1-3 km          182      8      14        9685.345        1959.000      3.944    3.418    4.741
+58  City gauge (total >= 1 mm)                            (iv) no WAA, ITU path  28 GHz      >= 3 km           81      4      14        1729.069         623.100      1.775    1.379    2.306
+59  City gauge (total >= 1 mm)                            (iv) no WAA, ITU path  28 GHz  all lengths          388     18      14       28698.653        4460.500      5.434    4.719    6.368
+60  City gauge (total >= 1 mm)                            (iv) no WAA, ITU path  38 GHz       < 1 km          218     12      14       27126.359        2993.400      8.062    7.319    9.277
+61  City gauge (total >= 1 mm)                            (iv) no WAA, ITU path  38 GHz       1-3 km          253     11      14       12211.987        3183.300      2.836    2.553    3.319
+62  City gauge (total >= 1 mm)                            (iv) no WAA, ITU path  38 GHz      >= 3 km            0      0       0             NaN             NaN        NaN      NaN      NaN
+63  City gauge (total >= 1 mm)                            (iv) no WAA, ITU path  38 GHz  all lengths          471     23      14       39338.346        6176.700      5.369    4.892    6.101
+14:24:22 === Step 2 ended (15.7 min) ===
+=== exit 0 at Mon 12/14/2026 14:24:23.19 === 

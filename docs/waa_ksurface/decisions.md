@@ -3686,3 +3686,18 @@ were therefore computed against the >= 3 km gamma (28 GHz: 0.719 = 1.297 − 0.5
 rows use their own subset key and are right; every gamma itself is right. Found by reading the output (no check caught
 it). **Fix (code correction, no rule change):** results keyed by (quantity, link set). Step 1 is rerun in full
 (deterministic: same seeds, same draws) after Steps 2 and 3, and only Step 1's tables change. Disclosed in the report.
+
+#### Result of the split check rerun (2026-12-14 14:04-14:34; report `outputs/split_check/reports/split_check.md`)
+
+Code checks: unit test of `totals()` (hand-computed) and the regression through `totals()` PASS; Step 2 forward check
+PASS (largest 1.4e-14 dB); Step 3 reproduction of step 8 PASS (difference 0). **1a gate PASS:** median gamma 0.946 /
+0.948 (sigma_c 0.18), 0.915 / 0.948 (0.26) (28 / 38 GHz); >= 3 km: 28 GHz usable (0.965 / 0.958, 51 links), 38 GHz not
+usable (0.695 / 0.645, 4 links).
+**Readings.** gamma_data (all links): 28 GHz 0.833 (0.662 to 1.020), 38 GHz 0.901 (0.766 to 1.056): **undecided** in
+both bands. gamma_model (frozen equation) 0.578 / 0.564; gamma_data − gamma_model 0.255 (0.085 to 0.441) / 0.337
+(0.202 to 0.492): **model path too small** in both bands (Part 1 equation: 0.210 / 0.190, same reading). Information:
+>= 3 km 28 GHz 1.297 (0.928 to 1.544); 38 GHz 1.918 (not usable); City gauge rain 0.753 (0.594 to 0.852) / 1.425
+(1.213 to 1.681). Step 2: table in the report (no reading rule). Step 3: F(20) range 1.80 / 2.76 dB, loss range
+0.00575 dB (RMS form) ≥ 0.0029 → **"heavy-rain F determined on this grid"** in both bands, by the rule as written; the F
+increment 10-20 mm/h ends on the 3 dB bound in the fits (5, 3) and (10.92, 3). A second code defect (the 1c
+difference used the >= 3 km gamma_data) was found, logged (9f2b6d9), fixed and Step 1 rerun; only those two rows changed.

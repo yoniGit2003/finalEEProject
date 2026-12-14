@@ -1,0 +1,5 @@
+1/k_wet label (min),f_inc_max_db,curve,band,increment,value,bound,upper bound
+10.92 (radar estimate),3.0,F,28 GHz,to knot 20 mm/h,3.0,upper,3.0
+10.92 (radar estimate),3.0,F,38 GHz,to knot 20 mm/h,3.0,upper,3.0
+5,3.0,F,28 GHz,to knot 20 mm/h,3.0,upper,3.0
+5,3.0,F,38 GHz,to knot 20 mm/h,2.999999892704247,upper,3.0

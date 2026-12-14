@@ -1,0 +1,17 @@
+step,band,quantity,links,value,90 % lo,90 % hi,link_events,links_n,events,converged,draws_not_converged,reading
+1b,28 GHz,gamma_data,all links,0.8326095365006774,0.6617702332389518,1.0203338411951106,2899,113.0,14,True,0.0,undecided
+1b,28 GHz,gamma_data,>= 3 km,1.2971274654066427,0.9280966879362895,1.5444611233304477,1285,51.0,14,True,0.0,"usable (fake median 0.965, 0.958)"
+1c,28 GHz,gamma_model (frozen equation),all links,0.5779000294090773,0.5706576338554057,0.5868718492909711,2899,113.0,14,True,0.0,
+1d,28 GHz,"gamma_data, City gauge rain",gauge link-events,0.7533340509144545,0.5937492481587302,0.8523396960871656,462,18.0,14,True,0.0,
+1c,28 GHz,gamma_data (Part 1 subset),"all links, a_link stored",0.8326095365006774,0.6617702332389518,1.0203338411951106,2899,113.0,14,True,0.0,
+1c,28 GHz,gamma_model (Part 1 equation),"all links, a_link stored",0.622665491734781,0.6012732383091047,0.6490342524980323,2899,113.0,14,True,0.0,
+1c,28 GHz,gamma_data - gamma_model (frozen equation),all links,0.2547095070916001,0.084972826204772,0.44138341659961705,2899,,14,,,model path too small
+1c,28 GHz,gamma_data - gamma_model (Part 1 equation),"all links, a_link stored",0.20994404476589634,0.03596381024103092,0.40510099624872503,2899,,14,,,model path too small
+1b,38 GHz,gamma_data,all links,0.9007381491586504,0.766366490432745,1.0559547615404543,1664,74.0,14,True,0.0,undecided
+1b,38 GHz,gamma_data,>= 3 km,1.918005545782118,1.1016974641269113,2.8958028341037023,94,4.0,14,True,6.0,"not usable (fake median 0.695, 0.645 outside 0.85-1.15): information only"
+1c,38 GHz,gamma_model (frozen equation),all links,0.5637663948436432,0.5552459370885728,0.5731231012451288,1664,74.0,14,True,0.0,
+1d,38 GHz,"gamma_data, City gauge rain",gauge link-events,1.4249784930779743,1.2129114715327516,1.6810206130168195,511,23.0,14,True,0.0,
+1c,38 GHz,gamma_data (Part 1 subset),"all links, a_link stored",0.9007381491586504,0.766366490432745,1.0559547615404543,1664,74.0,14,True,0.0,
+1c,38 GHz,gamma_model (Part 1 equation),"all links, a_link stored",0.71073076096282,0.6735363173819313,0.745188455955599,1664,74.0,14,True,0.0,
+1c,38 GHz,gamma_data - gamma_model (frozen equation),all links,0.33697175431500714,0.20166007760511048,0.4920585978629465,1664,,14,,,model path too small
+1c,38 GHz,gamma_data - gamma_model (Part 1 equation),"all links, a_link stored",0.1900073881958304,0.05108817692558431,0.3517674070876831,1664,,14,,,model path too small

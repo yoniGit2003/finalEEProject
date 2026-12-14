@@ -1,3 +1,7 @@
 case,gamma_true,gamma,tolerance,error,pass
-exact,0.73,0.7299999999999989,1e-06,1.1102230246251565e-15,True
-noise 0.01 + 5 % gross outliers,0.73,0.729988344573107,0.01,1.1655426892964726e-05,True
+unit test of totals(): S_A,,,1e-12,0.0,True
+unit test of totals(): S_ITU,,,1e-12,0.0,True
+unit test of totals(): S_sqrt,,,1e-12,0.0,True
+unit test of totals(): T,,,1e-12,0.0,True
+regression through totals(): exact,0.73,0.7300000000000009,1e-06,8.881784197001252e-16,True
+regression through totals(): noise 0.01 + 5 % gross outliers,0.73,0.7299609672585372,0.01,3.903274146277447e-05,True
