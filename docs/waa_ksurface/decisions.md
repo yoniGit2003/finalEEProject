@@ -3784,3 +3784,12 @@ rain-total bias against the radar total (all lengths) is smaller for v2 than for
 
 Report `outputs/pinned_path/reports/pinned_path.md`: the summary table first, then details, run times and anything that
 did not go as written. Then commit, print the summary, STOP.
+
+### Result of the pinned path fake gate (run 2026-12-14 15:49-15:51, exit 1; report `outputs/pinned_path/reports/pinned_path.md`)
+
+**FAKE GATE FAIL → STOP.** At 10 mm/h with the path pinned at the truth (1.0 ×), fitted / true F was 0.739-0.743
+(28 GHz, 0 of 5 replicates within 25 %) and 0.745-0.777 (38 GHz, 1 of 5). At 5 mm/h (both pins) and at 10 mm/h with the
+0.9 × pin, the gate passes (5 of 5 and 4 of 5). In 5 of the 10 fits, every F increment ends at 0 (F held at its measured
+top). For comparison only (an existing table, no new run): `s3_recovery_extension.csv` (truth c, the A7 procedure) shows
+the same values, 0.862 / 0.739 and 0.869 / 0.745. Not run: code checks (a), (b), the real fits, items 2-4, the product.
+`fit.py` and `compare.py` are written but have never been run. No diagnostic run; none logged.

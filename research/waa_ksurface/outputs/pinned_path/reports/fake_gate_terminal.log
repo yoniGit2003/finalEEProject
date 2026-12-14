@@ -1,0 +1,24 @@
+=== launcher started Mon 12/14/2026 15:48:52.39 (args fake_gate) === 
+15:49:05 === pinned path: the fake gate ===
+15:49:11 setting: 8836 link-events (4563 used); true F at 5 / 10 / 20 mm/h: 28 GHz 2.143 / 2.500 / 2.727; 38 GHz 2.143 / 2.500 / 2.727
+15:49:33    rep 0 pin 0.9: loss 0.05039, converged True; F/true at 5, 10, 20 mm/h: 28 GHz 0.862 / 0.739 / 0.677; 38 GHz 0.869 / 0.745 / 0.683 (0.2 min)
+15:49:50    rep 0 pin 1.0: loss 0.05111, converged True; F/true at 5, 10, 20 mm/h: 28 GHz 0.862 / 0.739 / 0.677; 38 GHz 0.869 / 0.745 / 0.683 (0.1 min)
+15:50:04    rep 1 pin 0.9: loss 0.03866, converged True; F/true at 5, 10, 20 mm/h: 28 GHz 0.922 / 0.790 / 0.725; 38 GHz 0.922 / 0.790 / 0.747 (0.1 min)
+15:50:12    rep 1 pin 1.0: loss 0.03926, converged True; F/true at 5, 10, 20 mm/h: 28 GHz 0.862 / 0.739 / 0.677; 38 GHz 0.869 / 0.745 / 0.683 (0.1 min)
+15:50:28    rep 2 pin 0.9: loss 0.02890, converged True; F/true at 5, 10, 20 mm/h: 28 GHz 0.917 / 0.786 / 0.721; 38 GHz 0.919 / 0.788 / 0.722 (0.1 min)
+15:50:38    rep 2 pin 1.0: loss 0.03014, converged True; F/true at 5, 10, 20 mm/h: 28 GHz 0.862 / 0.739 / 0.677; 38 GHz 0.869 / 0.745 / 0.683 (0.1 min)
+15:50:54    rep 3 pin 0.9: loss 0.04634, converged True; F/true at 5, 10, 20 mm/h: 28 GHz 0.969 / 0.831 / 0.761; 38 GHz 1.011 / 0.867 / 0.795 (0.1 min)
+15:51:05    rep 3 pin 1.0: loss 0.04589, converged True; F/true at 5, 10, 20 mm/h: 28 GHz 0.866 / 0.743 / 0.681; 38 GHz 0.907 / 0.777 / 0.713 (0.1 min)
+15:51:20    rep 4 pin 0.9: loss 0.03716, converged True; F/true at 5, 10, 20 mm/h: 28 GHz 0.896 / 0.768 / 0.704; 38 GHz 0.878 / 0.753 / 0.690 (0.1 min)
+15:51:29    rep 4 pin 1.0: loss 0.03725, converged True; F/true at 5, 10, 20 mm/h: 28 GHz 0.862 / 0.739 / 0.677; 38 GHz 0.869 / 0.745 / 0.683 (0.1 min)
+     band  knot (mm/h)  pin factor  F_true  median_fitted_over_true  min_ratio  max_ratio  within  reps  share within   pass
+0  28 GHz          5.0         0.9   2.143                    0.917      0.862      0.969       5     5           1.0   True
+1  28 GHz          5.0         1.0   2.143                    0.862      0.862      0.866       5     5           1.0   True
+2  28 GHz         10.0         0.9   2.500                    0.786      0.739      0.831       4     5           0.8   True
+3  28 GHz         10.0         1.0   2.500                    0.739      0.739      0.743       0     5           0.0  False
+4  38 GHz          5.0         0.9   2.143                    0.919      0.869      1.011       5     5           1.0   True
+5  38 GHz          5.0         1.0   2.143                    0.869      0.869      0.907       5     5           1.0   True
+6  38 GHz         10.0         0.9   2.500                    0.788      0.745      0.867       4     5           0.8   True
+7  38 GHz         10.0         1.0   2.500                    0.745      0.745      0.777       1     5           0.2  False
+15:51:29 === fake gate: FAIL -> STOP (2.4 min) ===
+=== exit 1 at Mon 12/14/2026 15:51:30.25 === 
