@@ -3626,3 +3626,18 @@ their loss, in the RMS form sqrt(2 × mean Huber) (the scale of the 0.00291 dB m
 **Report.** `outputs/split_check/reports/split_check.md`: the summary table first (gamma values with intervals and
 readings, the Step 2 table, the Step 3 grid), then details, run times, and anything that did not go as written. Then
 commit and STOP: no interpretation beyond the readings, no fix started.
+
+### Split check, 1a: the one diagnostic after the failed fake gate (2026-12-14, logged before it is run)
+
+**What happened.** The 1a fake gate fails: with P_true = 1.0 × ITU the regression returns gamma ≈ 7.7-14 in both bands at
+both sigma_c ends (replicates 1-7 seen in the log; the gate needs the median within 0.85-1.15). By the rule this is a
+STOP: 1b-1d, Step 2 and Step 3 are not run.
+
+**The one diagnostic (plan.md: at most one, to locate the cause; then stop).** `split_check/gate_diagnostic.py`,
+replicate 0 of the same fake world, both bands, all links, the same regression, four cases that take the fake A − c apart
+and swap the rain the regression sees: (A) S_A = the path only (L × 1.0 ITU on the true 1 min rain), no noise, true 5 min
+rain; (B) the full fake A − c, true rain; (C) W only (the frozen-equation W_true), true rain; (D) the full fake A − c,
+radar with the T1 error (sigma_c 0.26). Beside each Huber gamma the plain least-squares gamma and the medians of S_A,
+L·S_ITU, T. Reading: (A) far from 1 = a code defect in the totals or the regression; (A) ≈ 1 and (B) far = the W / noise
+part leaks into gamma (the regression's WAA terms do not absorb it); (D) vs (B) = the rain error's own part. Information
+for the STOP report only; nothing is changed, no rule is changed, nothing real is run.
