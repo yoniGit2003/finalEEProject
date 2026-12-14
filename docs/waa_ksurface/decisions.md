@@ -3701,3 +3701,86 @@ both bands. gamma_model (frozen equation) 0.578 / 0.564; gamma_data − gamma_mo
 0.00575 dB (RMS form) ≥ 0.0029 → **"heavy-rain F determined on this grid"** in both bands, by the rule as written; the F
 increment 10-20 mm/h ends on the 3 dB bound in the fits (5, 3) and (10.92, 3). A second code defect (the 1c
 difference used the >= 3 km gamma_data) was found, logged (9f2b6d9), fixed and Step 1 rerun; only those two rows changed.
+
+## Pinned path: v2 of the equation, with the path held at gamma x ITU (2026-12-14, the user's step; written and committed before any code of it is run)
+
+**Question served.** Q1 (can F and P be trusted?) and, for Part 2, which equation to carry. **Why.** The split check
+found the frozen path too small: storm-total gamma_data 0.833 (28 GHz) and 0.901 (38 GHz) against gamma_model 0.578 /
+0.564 of the frozen equation ("model path too small" in both bands). If the path is held at its storm-total size, the
+WAA (drying form, F extension) is refitted around it. Whether that equation is preferred is decided by the reading below.
+
+**Rules.** TRAIN only (the 14 learning events); VAL and TEST stay closed. No frozen file is edited or replaced (frozen
+equation `a8_equation_frozen.json`, Part 1 files, split / event tables, freeze records, the step 8 and split check
+caches and tables: read only). A failed code check or a failed fake gate = STOP and report. Any defect found later that
+changes a reported number = STOP and ask. Code `research/waa_ksurface/pinned_path/`, outputs
+`research/waa_ksurface/outputs/pinned_path/{tables,figures,reports,products}`, cache `research/.cache/waa_ksurface/pinned_path/`.
+New product: `outputs/pinned_path/products/a8_equation_v2_pinned_path.json` (the frozen file stays as it is). One report:
+`outputs/pinned_path/reports/pinned_path.md`. Inherited data layer (W1): baseline, offset c, R = radar / g_e, the splits.
+
+**The pinned path.** P(R) = gamma_band × a·R^b for all R, with (a, b) = ITU-R P.838 at each sub-link's own frequency
+and polarization (`p_heavy.common.itu_ab`). gamma = **0.833 (28 GHz), 0.901 (38 GHz)** (the split check 1b values as
+given, three decimals). In the kernel: `Pfix` = gamma_band·a·R(t)^b per minute (R = the fit's rain input, lag 0),
+`jP` = −1 (the P extension does not act) and the P increments held at 0 (bounds 0..0). Nothing else in the kernel changes.
+
+**THE FIT.** Exactly the step 8 plug-back full fit (`a8_name.setting()`: the A7 setting, stage-2 5 min values, the
+learning events through `use`; `a8_forms.FormModel` with the accepted form `pysr_gauge_c8`, k = c2 / (c1 − exp(c0·W));
+L-BFGS-B, maxiter 300; Huber 0.3 dB, no penalty), with one change: the path is pinned as above. Free: theta = (c0, c1, c2)
+and the F extension increments above the measured range (knots 5, 10, 20 mm/h), **f_inc_max_db = 6**. F up to its
+measured top (3.2 mm/h) stays at its measured values. k_wet held at **1 / k_wet = 1.74, 5 and 10.92 min** (the stored
+gauge / radar estimates of `a8_name/refs.pkl`, and ln k = ln(1/5)). Starts as in the split check Step 3: at 1.74 the step 8
+gauge start (rank theta at the gauge estimate, the A7 fit's gauge F extension), at 5 and 10.92 the radar start.
+**Sensitivity (information only), at 10.92 min:** gamma = 1.0 in both bands; gamma at the low ends of the intervals
+(0.662, 0.766) together; at the high ends (1.020, 1.056) together.
+**v2 = the fit at 1 / k_wet = 10.92 min** (the frozen equation's own k_wet, radar input: the comparison then isolates the
+path and the bound). The product JSON and items 2-4 are for v2; item 1 is for every k_wet.
+
+**Code checks (before any fit; STOP if one fails).**
+(a) Pinning in the kernel: with W forced to 0 (`Ffix` = 0, `jF` = −1), the kernel's 5 min output with the pinned path
+equals L·gamma_band·mean over the 5 minutes of a·R^b computed directly (numpy) to 1e-9 dB on all link-events.
+(b) The pinned kernel reproduces step 8: the frozen P (measured P plus step 8's own fitted P extension at the radar
+estimate) moved into `Pfix` with `jP` = −1 gives, at step 8's stored z, the stored training loss (`plug_0.pkl`) to 1e-9
+relative.
+
+**FAKE GATE (before the real fits).** The A6 fake world (`fake6`, unchanged pieces; on the A7 setting of the fit): true
+rain per minute (`fake6.rain_per_minute`); truth (a) of A6: k_wet = 0.2, k_dry = 1/15 per min; F_true = 3R / (R + 2) dB
+with the known extension (`fake6.fake_curves`: the measured-range cells and the knots at the true values; the fit sees
+these curves); the A6 link shift, offset, white noise and the 0.3 dB grid; **P_true = 1.0 × ITU** (a·r^b on the true 1 min
+rain, each sub-link's own a, b); the radar input with **the T1 slow error** (`fake6.radar_seen`, sigma_c = 0.26). The random
+numbers in the order of `fake6.make` (the gauge input is not drawn). 5 replicates, seeds 9900 + rep (fresh).
+Fit: the pinned fit above with the path pinned at **0.9 × and 1.0 × the truth** (gamma = 0.9 and 1.0 on the ITU path, applied
+to the erroneous radar input, as the real fit applies it), k_wet held at the truth (1 / k_wet = 5 min), start theta = step 8's
+radar theta, F increments at 0.01 dB (the A6 start), f_inc_max_db = 6, the A7 `use` and stage-2 values.
+**PASS** (config `a6.judge`: within 0.25, min_share 0.8) if, for each band, each knot 5 and 10 mm/h and each pin factor,
+the fitted F_full at the knot is within 25 % of the true F (|fitted / true − 1| ≤ 0.25) in at least 80 % of the replicates
+(4 of 5). Else STOP and report (the real fits are not run). Reported also: F at 20 mm/h, theta, loss, convergence.
+
+**REPORT, v2 against the frozen equation.**
+1. Per k_wet (and the sensitivity fits; the frozen equation as a reference row): F at 5 / 10 / 20 mm/h per band, theta,
+   1 / k_inf = c1 / c2, W_half = ln(−c1) / c0, the mean Huber loss and sqrt(2·loss), convergence and iterations, every F
+   increment that ends on its bound (within 1e-6 of 0 or of 6 dB).
+2. Leave-one-storm-out RMSE exactly as `w_cv` (its setting: the 4 563 learning link-events; the path is a fixed term in the
+   target; theta and the F extension refitted on 13 events, k_wet held; the held-out 5 min values scored; RMSE over the
+   scored values, all links and links < 1 km): v2 (pinned path, f_inc_max 6, k_wet 10.92, started from v2's full fit) and
+   the frozen equation (w_cv path A "ours", recomputed by the same code). RMSE(v2) − RMSE(frozen) with the paired 90 %
+   interval from 1 000 event-bootstrap draws (w_cv's seed 4400). Disclosed: gamma was measured on all 14 events, so the
+   held-out event also informed v2's path (the frozen P extension too was fitted on all 14 events).
+   **Code check:** the frozen side reproduces w_cv's cached held-out values (`w_cv/A_ours_kk.pkl`, read only) to 1e-9 dB
+   and its table (`w_cv_rmse.csv`, path A, "ours") to its 5 decimals; else STOP.
+3. The split check Step 2 rain totals for v2 (the rain_cmp inversion, same code and settings), with the frozen equation
+   (i) on the same bins: Σ retrieved / Σ reference − 1 per band and length class, references radar / g_e and the City gauge
+   (≥ 1 mm), 90 % intervals from the split check's draws (seed 4800). Bins = scored bins where both are valid. The frozen
+   retrievals are read from the split check cache (same code); **forward code check first:** v2's one-minute step, run
+   forward with radar / g_e, gives the pinned kernel's 5 min output to 1e-9 dB on all 4 563 link-events; else STOP.
+4. The split check Step 1c gamma_model for v2 (same regression, draws, bins), and gamma_data − gamma_model(v2) with the
+   paired interval. **Code check (interpretation of "it must return gamma_band times the fake-gate factor", logged here):**
+   the regression run on v2's path alone (the pinned kernel with W forced to 0) must return gamma_band × f0, where f0 is
+   what the same regression returns for S_A = L·1.0·ITU computed directly by numpy on the same rain (the "path only"
+   factor, as diagnostic case A of the split check), to 1e-6 relative; else STOP. f0 is reported, with the 1a fake-gate
+   medians for reference.
+
+**Reading.** "v2 preferred for Part 2" if RMSE(v2) − RMSE(frozen), all links, point value, is ≤ 0.005 dB, AND the
+rain-total bias against the radar total (all lengths) is smaller for v2 than for the frozen equation in both bands
+(|Σret/Σref − 1|, point values, on the common bins). Otherwise "v2 not preferred".
+
+Report `outputs/pinned_path/reports/pinned_path.md`: the summary table first, then details, run times and anything that
+did not go as written. Then commit, print the summary, STOP.
