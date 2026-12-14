@@ -1,0 +1,40 @@
+=== launcher started Mon 12/14/2026 13:35:44.75 (args storm_totals --check) === 
+13:36:33 === split check, Step 1: storm totals ===
+13:36:33    code check (exact): gamma 0.730000000 (true 0.73), error 1.11e-15, tolerance 1e-06: pass
+13:36:33    code check (noise 0.01 + 5 % gross outliers): gamma 0.729988345 (true 0.73), error 1.17e-05, tolerance 0.01: pass
+=== exit 0 at Mon 12/14/2026 13:36:34.57 === 
+=== launcher started Mon 12/14/2026 13:36:39.85 (args storm_totals) === 
+13:37:06 === split check, Step 1: storm totals ===
+13:37:06    code check (exact): gamma 0.730000000 (true 0.73), error 1.11e-15, tolerance 1e-06: pass
+13:37:06    code check (noise 0.01 + 5 % gross outliers): gamma 0.729988345 (true 0.73), error 1.17e-05, tolerance 0.01: pass
+13:37:15 setting: 4563 link-events, 14 events, 1354791 scored bins (0.1 min)
+13:37:35    1a replicate 1 / 10: 28 GHz s0.18 11.896, 38 GHz s0.18 12.660, 28 GHz s0.26 11.740, 38 GHz s0.26 12.802
+13:37:52    1a replicate 2 / 10: 28 GHz s0.18 13.876, 38 GHz s0.18 14.442, 28 GHz s0.26 13.698, 38 GHz s0.26 14.191
+13:38:08    1a replicate 3 / 10: 28 GHz s0.18 12.545, 38 GHz s0.18 11.806, 28 GHz s0.26 12.424, 38 GHz s0.26 11.850
+13:38:24    1a replicate 4 / 10: 28 GHz s0.18 10.472, 38 GHz s0.18 10.668, 28 GHz s0.26 10.467, 38 GHz s0.26 10.792
+13:38:40    1a replicate 5 / 10: 28 GHz s0.18 7.686, 38 GHz s0.18 8.199, 28 GHz s0.26 7.309, 38 GHz s0.26 8.008
+13:38:55    1a replicate 6 / 10: 28 GHz s0.18 12.023, 38 GHz s0.18 12.330, 28 GHz s0.26 11.338, 38 GHz s0.26 11.798
+13:39:12    1a replicate 7 / 10: 28 GHz s0.18 8.689, 38 GHz s0.18 7.932, 28 GHz s0.26 8.488, 38 GHz s0.26 7.973
+13:39:28    1a replicate 8 / 10: 28 GHz s0.18 10.805, 38 GHz s0.18 10.954, 28 GHz s0.26 10.612, 38 GHz s0.26 10.948
+13:39:45    1a replicate 9 / 10: 28 GHz s0.18 13.956, 38 GHz s0.18 14.411, 28 GHz s0.26 13.683, 38 GHz s0.26 14.480
+13:40:02    1a replicate 10 / 10: 28 GHz s0.18 10.446, 38 GHz s0.18 9.449, 28 GHz s0.26 9.865, 38 GHz s0.26 8.973
+                variant      links    band  sigma_c     median        p5        p95  reps  gating  within_0.85_1.15
+0                    T1  all links  28 GHz     0.18  11.350634  8.137602  13.919882    10    True             False
+1                    T1    >= 3 km  28 GHz     0.18  11.581869  7.948078  14.585309    10   False             False
+2                    T1  all links  38 GHz     0.18  11.380128  8.052430  14.427786    10    True             False
+3                    T1    >= 3 km  38 GHz     0.18   8.335286  2.253414  14.461890    10   False             False
+4   T1 + per-bin sd 0.7  all links  28 GHz     0.18  11.182037  8.201738  13.869718    10   False             False
+5   T1 + per-bin sd 0.7    >= 3 km  28 GHz     0.18  11.651130  7.508890  14.671210    10   False             False
+6   T1 + per-bin sd 0.7  all links  38 GHz     0.18  11.712623  8.316626  14.676738    10   False             False
+7   T1 + per-bin sd 0.7    >= 3 km  38 GHz     0.18   7.328984  1.875029  12.850184    10   False             False
+8                    T1  all links  28 GHz     0.26  10.975099  7.839526  13.691466    10    True             False
+9                    T1    >= 3 km  28 GHz     0.26  11.499901  7.385783  14.594664    10   False             False
+10                   T1  all links  38 GHz     0.26  11.372899  7.989153  14.349883    10    True             False
+11                   T1    >= 3 km  38 GHz     0.26   7.736712  1.959211  13.059418    10   False             False
+12  T1 + per-bin sd 0.7  all links  28 GHz     0.26  10.936063  7.945353  13.685347    10   False             False
+13  T1 + per-bin sd 0.7    >= 3 km  28 GHz     0.26  11.405705  6.975621  14.644621    10   False             False
+14  T1 + per-bin sd 0.7  all links  38 GHz     0.26  11.695317  8.242361  14.566711    10   False             False
+15  T1 + per-bin sd 0.7    >= 3 km  38 GHz     0.26   7.547481  1.711025  12.131546    10   False             False
+13:40:02 === 1a fake gate: FAIL ===
+13:40:02 === STOP: 1b-1d, Step 2 and Step 3 are not run ===
+=== exit 3 at Mon 12/14/2026 13:40:04.35 === 

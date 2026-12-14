@@ -3641,3 +3641,20 @@ radar with the T1 error (sigma_c 0.26). Beside each Huber gamma the plain least-
 L·S_ITU, T. Reading: (A) far from 1 = a code defect in the totals or the regression; (A) ≈ 1 and (B) far = the W / noise
 part leaks into gamma (the regression's WAA terms do not absorb it); (D) vs (B) = the rain error's own part. Information
 for the STOP report only; nothing is changed, no rule is changed, nothing real is run.
+
+#### Result of the split check (run 2026-12-14 13:36-13:41; report `outputs/split_check/reports/split_check.md`, logs `storm_totals_terminal.log`, `gate_diagnostic_terminal.log`)
+
+**Code check of the regression: PASS** (synthetic, known gamma 0.73: exact 1.1e-15; with noise and 5 % gross outliers
+1.2e-5).
+
+**1a fake gate: FAIL → STOP.** Median gamma over 10 replicates (all links, T1): 11.35 / 11.38 (28 / 38 GHz,
+sigma_c 0.18), 10.98 / 11.37 (sigma_c 0.26); the gate needs 0.85-1.15. 1b-1d, Step 2 and Step 3 were NOT run.
+
+**The one diagnostic (logged 4ba5de4 before it was run) locates the cause in this check's own code.** Case A (S_A = the
+path alone on the true rain, no noise; gamma must be 1) gives 11.98 / 11.96 = 12 × 0.998 / 0.996. `split_check/common.py`,
+`totals()`, sums S_A = Σ (A − c) without the factor 5/60 h that the rule and the other three sums carry, so every gamma
+is 12 times too large. The synthetic code check built S_A directly and did not pass through `totals()`, so it could not
+see it. **Not fixed** (a failed gate is not patched to continue; the fix and a rerun from 1a are the user's decision).
+Information only, arithmetic on the saved table (the Huber regression with a MAD scale is scale-equivariant, so the
+fix divides every gamma by exactly 12): gating medians 0.946 / 0.948 (sigma_c 0.18) and 0.915 / 0.948 (0.26). No reading
+is made: none of the rule's readings has a step that was run.

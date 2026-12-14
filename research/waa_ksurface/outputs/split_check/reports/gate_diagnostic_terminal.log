@@ -1,0 +1,19 @@
+=== launcher started Mon 12/14/2026 13:40:18.21 (args gate_diagnostic) === 
+13:41:12    A path only, true rain 28 GHz: gamma Huber 11.976, least squares 11.976
+13:41:12    A path only, true rain 38 GHz: gamma Huber 11.957, least squares 11.955
+13:41:13    B full fake A - c, true rain 28 GHz: gamma Huber 12.203, least squares 12.321
+13:41:13    B full fake A - c, true rain 38 GHz: gamma Huber 11.513, least squares 11.499
+13:41:13    C W only, true rain 28 GHz: gamma Huber 0.078, least squares 0.126
+13:41:13    C W only, true rain 38 GHz: gamma Huber 0.152, least squares 0.196
+13:41:14    D full fake A - c, radar sigma_c 0.26 28 GHz: gamma Huber 11.740, least squares 12.666
+13:41:14    D full fake A - c, radar sigma_c 0.26 38 GHz: gamma Huber 12.802, least squares 13.155
+                                    case    band  gamma Huber  gamma least squares  w2 Huber  u Huber  w1 Huber  link_events  median S_A  median L S_ITU  median T (h)
+0                 A path only, true rain  28 GHz      11.9762              11.9758    0.0018  -0.0003   -0.0016         2899     33.4314          2.7927       19.6667
+1                 A path only, true rain  38 GHz      11.9568              11.9552    0.0019  -0.0010   -0.0021         1664     40.3320          3.3748       20.5000
+2           B full fake A - c, true rain  28 GHz      12.2033              12.3214    4.1461   1.1456    9.7672         2899    130.3063          2.7927       19.6667
+3           B full fake A - c, true rain  38 GHz      11.5131              11.4994    5.3562   1.2130   12.0120         1664    167.8684          3.3748       20.5000
+4                    C W only, true rain  28 GHz       0.0777               0.1256    4.3859   1.0679   10.7246         2899     82.1261          2.7927       19.6667
+5                    C W only, true rain  38 GHz       0.1523               0.1958    3.6373   0.8703   12.3936         1664    102.7539          3.3748       20.5000
+6  D full fake A - c, radar sigma_c 0.26  28 GHz      11.7402              12.6659  -27.0324   1.5602   21.1606         2899    130.3063          2.3907       19.6667
+7  D full fake A - c, radar sigma_c 0.26  38 GHz      12.8025              13.1554  -12.5730   2.2945   18.3730         1664    167.8684          2.9450       20.5000
+=== exit 0 at Mon 12/14/2026 13:41:15.81 === 

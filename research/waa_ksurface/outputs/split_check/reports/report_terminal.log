@@ -1,0 +1,29 @@
+=== launcher started Mon 12/14/2026 13:42:06.07 (args report) === 
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\yonic\PycharmProjects\finalEEProject\research\waa_ksurface\split_check\report.py", line 87, in <module>
+    main()
+  File "C:\Users\yonic\PycharmProjects\finalEEProject\research\waa_ksurface\split_check\report.py", line 83, in main
+    print("\n".join(L))
+  File "C:\Users\yonic\miniconda3\envs\cmlpipe\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2192' in position 512: character maps to <undefined>
+=== exit 1 at Mon 12/14/2026 13:42:10.21 === 
+=== launcher started Mon 12/14/2026 13:42:23.91 (args report) === 
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\yonic\PycharmProjects\finalEEProject\research\waa_ksurface\split_check\report.py", line 87, in <module>
+    main()
+  File "C:\Users\yonic\PycharmProjects\finalEEProject\research\waa_ksurface\split_check\report.py", line 83, in main
+    print("\n".join(L))
+  File "C:\Users\yonic\miniconda3\envs\cmlpipe\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2192' in position 512: character maps to <undefined>
+=== exit 1 at Mon 12/14/2026 13:42:27.45 === 
+=== launcher started Mon 12/14/2026 13:42:36.59 (args report) === 
+report written: research/waa_ksurface/outputs/split_check/reports/split_check.md
+=== exit 0 at Mon 12/14/2026 13:42:40.14 === 
