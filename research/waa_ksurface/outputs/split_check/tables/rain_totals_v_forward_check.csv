@@ -1,0 +1,6 @@
+variant,"largest |own step - official| (dB, 5 min)",pass
+(i) frozen equation,4.440892098500626e-16,True
+"(ii) frozen WAA, ITU path",1.4210854715202004e-14,True
+"(iii) F held above 3.2 mm/h, frozen k, ITU path",7.105427357601002e-15,True
+"(iv) no WAA, ITU path",7.105427357601002e-15,True
+"(v) frozen WAA, gamma x ITU path",2.1316282072803006e-14,True

@@ -6,3 +6,5 @@ kwet_grid,six fits,5.3,2026-12-14 14:29
 storm_totals,code check,0.0,2026-12-14 14:30
 storm_totals,1a fake gate,1.03,2026-12-14 14:31
 storm_totals,1b-1d data,2.79,2026-12-14 14:33
+rain_totals,(v) forward check,0.7,2026-12-14 18:51
+rain_totals,(v) inversion,3.36,2026-12-14 18:55

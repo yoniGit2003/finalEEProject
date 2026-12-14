@@ -27,6 +27,9 @@ ST_FIGURE = FIGURES / "storm_totals_gamma"              # .png / .pdf
 RT_FORWARD = TABLES / "rain_totals_forward_check.csv"   # per variant: largest |own step - official forward code| (5 min, dB)
 RT_TABLE = TABLES / "rain_totals.csv"                   # per reference, variant, band, length class: ratio - 1 with interval
 RT_CACHE = CACHE / "rain_totals_retrievals.npz"         # the retrieved 5 min rates (cache)
+RT_FORWARD_V = TABLES / "rain_totals_v_forward_check.csv"  # variant (v) addition: forward check of all five variants
+RT_TABLE_V = TABLES / "rain_totals_v.csv"               # variant (v) addition: the Step 2 table with (v)
+RT_CACHE_V = CACHE / "rain_totals_retrievals_v.npz"     # variant (v) retrieved 5 min rates (cache)
 
 # ---- Step 3: the k_wet x bound grid (kwet_grid.py) ----
 KG_FITS = TABLES / "kwet_grid_fits.csv"                 # per grid point: loss, convergence, theta, F and P at the knots per band

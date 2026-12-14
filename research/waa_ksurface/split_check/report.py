@@ -45,6 +45,47 @@ EXTRA_NOTES = [
 ]
 
 
+V_NOTES = []   # filled by hand after the (v) run, from rain_totals_terminal.log
+
+
+def addition_v():
+    """The Step 2 addition: variant (v), path gamma_band x ITU (decisions.md, "Pinned path (v2) dropped; split check Step 2
+    variant (v)", 74002ba, logged before the run)."""
+    t, fc = opt(P.RT_TABLE_V), opt(P.RT_FORWARD_V)
+    L = ["## Step 2 addition: variant (v), the frozen WAA with the path gamma_band × ITU
+",
+         "Rule: `docs/waa_ksurface/decisions.md`, \"Pinned path (v2) dropped; split check Step 2 variant (v)\" (74002ba, before "
+         "the run). (v) = the frozen WAA (as (ii)) with the path gamma · L · a · R^b, gamma = 0.833 (28 GHz) and 0.901 (38 GHz). "
+         "Same inversion code, bins and draws (seed 4800) as Step 2; (i)-(iv) read from the Step 2 cache. TRAIN only.
+"]
+    if t is None:
+        return L + ["Not run.
+"]
+    keep = ["(i) frozen equation", "(ii) frozen WAA, ITU path", "(v) frozen WAA, gamma x ITU path"]
+    r = t[t.variant.isin(keep)].copy()
+    r["value"] = r.apply(lambda x: "" if not np.isfinite(x["ratio - 1"]) else f"{x['ratio - 1']:+.2f} ({x['90 % lo']:+.2f} to {x['90 % hi']:+.2f}) n={x.link_events}", axis=1)
+    piv = r.pivot_table(index=["reference", "band", "length class"], columns="variant", values="value", aggfunc="first", sort=False).reset_index()
+    key = t[(t.variant == keep[2]) & (t.reference == "radar / g_e") & (t.band == "28 GHz") & (t["length class"] == ">= 3 km")].iloc[0]
+    closes = key["90 % lo"] <= 0 <= key["90 % hi"]
+    reading = "the storm-total path closes the long-link rain bias" if closes else "the storm-total path does not close the long-link rain bias"
+    L += [f"**Reading: \"{reading}\"** (28 GHz, >= 3 km, radar / g_e: (v) {key['ratio - 1']:+.3f}, 90 % interval "
+          f"{key['90 % lo']:+.3f} to {key['90 % hi']:+.3f}, {int(key.links)} links, n = {int(key.link_events)} link-events). "
+          "The 38 GHz >= 3 km row (4 links) and the gauge rows are information only.
+",
+          "Σ retrieved / Σ reference − 1 (90 % event-bootstrap interval, n = link-events):
+", md_table(piv), ""]
+    if fc is not None:
+        L += ["Forward code check (5 min, all 4 563 link-events, all five variants):
+", md_table(fc), ""]
+    L += [f"Code check: the (i)-(iv) rows recomputed by the extended table code equal the committed `{rel(P.RT_TABLE)}` (to 1e-9): pass "
+          "(the run stops otherwise; see the log).
+"]
+    L += [f"- {n}" for n in V_NOTES] + ([""] if V_NOTES else [])
+    L += [f"Full table (all five variants): `{rel(P.RT_TABLE_V)}`.
+"]
+    return L
+
+
 def opt(path):
     return pd.read_csv(path) if path.exists() else None
 
@@ -139,6 +180,7 @@ def main():
     if (P.FIGURES / "storm_totals_gamma.png").exists():
         L += [f"Figure: `{rel(P.ST_FIGURE)}.png`.\n"]
     L += ["Logs: `research/waa_ksurface/outputs/split_check/reports/*_terminal.log`.\n"]
+    L += addition_v()
     save("\n".join(L) + "\n", P.REPORT)
     print(f"report written: {rel(P.REPORT)}")
 

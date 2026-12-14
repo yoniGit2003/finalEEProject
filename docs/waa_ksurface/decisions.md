@@ -3818,3 +3818,14 @@ cache (not re-inverted); **code check:** their rows recomputed by the extended t
 (v) against the radar total includes 0; otherwise "the storm-total path does not close the long-link rain bias". The
 38 GHz ≥ 3 km row (4 links) and the gauge rows are information only.
 The table is appended to `split_check.md` as a new section; commit, print the summary, STOP.
+
+### Result of the Step 2 variant (v) run (2026-12-14 18:50-18:55, exit 3; log `outputs/split_check/reports/rain_totals_terminal.log`)
+
+Forward code check: pass for all five variants ((v) 2.13e-14 dB). Inversion of (v): 26 minutes clipped at 200 mm/h;
+1 354 791 of 1 354 791 scored bins retrieved by every variant. **Code check ((i)-(iv) rows equal the committed
+`rain_totals.csv`): FAIL → STOP.** Located afterwards by a read-only comparison of the two csv files: every label and
+every number of the 64 (i)-(iv) rows is identical (largest difference 0); the failure is in the check's own code
+(`rain_totals.add_v`): pandas 3.1 holds the label columns as StringDtype and `DataFrame.equals` against a copy cast to
+object returns False on the dtype alone. Not fixed (awaiting the user). `rain_totals_v.csv` was written by the table code
+before the check ran; `split_check.md` is not changed (report.py's new section is written but not run); no reading is
+recorded.

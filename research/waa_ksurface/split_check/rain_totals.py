@@ -2,12 +2,16 @@
 
     python -m research.waa_ksurface.split_check.rain_totals            forward code check (STOP if it fails), inversion, table
     python -m research.waa_ksurface.split_check.rain_totals --table    the table from the saved retrievals (no inversion)
+    python -m research.waa_ksurface.split_check.rain_totals --add-v    variant (v) only (decisions.md, "Pinned path (v2) dropped;
+                                                                       split check Step 2 variant (v)"): forward check, its
+                                                                       inversion, (i)-(iv) from the cache, table rain_totals_v.csv
 
 Variants (lag 0, W = 0 at the start of every window, the rain_cmp bisection with R_hi = 200 mm/h):
     (i)   the frozen equation (rain_cmp.models.Ours, unchanged)
     (ii)  frozen WAA (k_wet, k_dry form, F with its frozen extension), path replaced by ITU: L a R^b
     (iii) F held at its last measured value above 3.2 mm/h (extension increments 0), frozen k, ITU path
     (iv)  no WAA, ITU path: L a R^b (context)
+    (v)   frozen WAA, path gamma_band L a R^b with the Step 1b gamma_data (0.833 at 28 GHz, 0.901 at 38 GHz); --add-v
 Metric: sum retrieved / sum reference - 1 per band and length class, references radar / g_e (all learning link-events) and
 the City gauge (gauge link-events with a gauge total >= 1 mm). TRAIN only.
 """
@@ -23,6 +27,8 @@ from research.waa_ksurface.rain_cmp import models as M
 from research.waa_ksurface.split_check import common as C, paths as P
 
 VARIANTS = ["(i) frozen equation", "(ii) frozen WAA, ITU path", "(iii) F held above 3.2 mm/h, frozen k, ITU path", "(iv) no WAA, ITU path"]
+VARIANT_V = "(v) frozen WAA, gamma x ITU path"
+GAMMA_V = {"28 GHz": 0.833, "38 GHz": 0.901}
 R_HI = 200.0
 TOL_FORWARD = 1e-9
 MIN_GAUGE_MM = 1.0
@@ -67,6 +73,13 @@ def build(st):
             VARIANTS[3]: NoWAAITU(le, st["a"], st["b"])}
 
 
+def gamma_le(st):
+    """gamma_band of every link-event (variant (v))."""
+    bn = st["band_name"]
+    assert set(np.unique(bn)) <= set(GAMMA_V), np.unique(bn)
+    return np.array([GAMMA_V[b] for b in bn], float)
+
+
 # =================================================================================================== forward code check
 def official(st):
     """The 5 min A - c of each variant from the official kernel (ksurf) or the direct formula, radar / g_e input."""
@@ -86,10 +99,15 @@ def official(st):
     x3[m2.sl["F"]] = 0.0
     out[VARIANTS[2]] = m2.simulate(x3)[1]
     out[VARIANTS[3]] = (st["L"][st["rep"]] * path1).reshape(-1, 5).mean(axis=1)
+    p5 = dict(prob)
+    p5["Pfix"] = gamma_le(st)[st["rep"]] * path1              # variant (v): the path term gamma_band a R^b per minute
+    p5["jP"] = np.full(len(path1), -1, np.int64)
+    m5, _ = B.ours_model(p5)
+    out[VARIANT_V] = m5.simulate(x)[1]
     return out
 
 
-def forward_check(st, models):
+def forward_check(st, models, out=P.RT_FORWARD):
     D = st["D"]
     ref = official(st)
     rain_in = M.rain_minutes(D, D["rain"], 0)
@@ -100,7 +118,7 @@ def forward_check(st, models):
         rows.append({"variant": name, "largest |own step - official| (dB, 5 min)": dev, "pass": dev <= TOL_FORWARD})
         log(f"   forward check {name}: {dev:.2e} dB -> {'pass' if dev <= TOL_FORWARD else 'FAIL'}")
     t = pd.DataFrame(rows)
-    save(t, P.RT_FORWARD, index=False)
+    save(t, out, index=False)
     return bool(t["pass"].all())
 
 
@@ -122,9 +140,9 @@ def retrieve(st, models):
     return out
 
 
-def table(st, ret, mult):
+def table(st, ret, mult, variants=VARIANTS, out=P.RT_TABLE):
     bl, ev_le, H = st["bin_le"], st["ev_le"], C.H
-    common = st["scored"] & np.logical_and.reduce([np.isfinite(ret[v]) for v in VARIANTS])
+    common = st["scored"] & np.logical_and.reduce([np.isfinite(ret[v]) for v in variants])
     g5 = st["g1"].reshape(-1, 5).mean(axis=1)
     n = len(st["le"])
     E = len(st["events"])
@@ -141,7 +159,7 @@ def table(st, ret, mult):
         b = bins & le_ok[bl]
         ref_le = np.bincount(bl[b], weights=ref5[b] * H, minlength=n)
         has = np.bincount(bl[b], minlength=n) > 0
-        for v in VARIANTS:
+        for v in variants:
             ret_le = np.bincount(bl[b], weights=ret[v][b] * H, minlength=n)
             for band in C.BANDS:
                 for cname in [c[0] for c in C.LENGTH_CLASSES] + ["all lengths"]:
@@ -158,12 +176,57 @@ def table(st, ret, mult):
                                  "links": int(st["le"].cml_id[g].nunique()), "events": int(len(np.unique(ev_le[g]))), "retrieved (mm)": float(re_.sum()),
                                  "reference (mm)": float(rf_.sum()), "ratio - 1": float(re_.sum() / rf_.sum() - 1), "90 % lo": lo, "90 % hi": hi})
     t = pd.DataFrame(rows)
-    save(t, P.RT_TABLE, index=False)
+    save(t, out, index=False)
     log(f"   bins scored by every variant: {int(common.sum())} of {int(st['scored'].sum())} scored")
     return t
 
 
+def add_v():
+    """Variant (v): forward check (all five variants), inversion of (v) only, (i)-(iv) from the cache, code check that
+    their rows equal the committed rain_totals.csv, table rain_totals_v.csv."""
+    t0 = time.time()
+    log("=== split check, Step 2 addition: variant (v), path gamma_band x ITU ===")
+    st = C.setting()
+    mult = C.draws(len(st["events"]))
+    models = build(st)
+    models[VARIANT_V] = OursITU(st["le"], gamma_le(st) * np.asarray(st["a"], float), st["b"])
+    ok = forward_check(st, models, P.RT_FORWARD_V)
+    C.record_time("rain_totals", "(v) forward check", (time.time() - t0) / 60)
+    if not ok:
+        log("=== FORWARD CODE CHECK FAILED: STOP (no inversion) ===")
+        sys.exit(2)
+    t1 = time.time()
+    D = st["D"]
+    y, n1, nfill = M.measured_minutes(D)
+    R_in, clip = M.invert(models[VARIANT_V], y, R_HI)
+    rv = M.to5(M.unlag(R_in, models[VARIANT_V].lag, D["le_n"]), D["le_n"], 3)
+    log(f"   {VARIANT_V}: retrieved; {int(clip.sum())} minutes clipped at {R_HI:g} mm/h ({(time.time() - t1) / 60:.1f} min)")
+    np.savez_compressed(P.RT_CACHE_V, v4=rv, clipped=np.array([int(clip.sum())]))
+    C.record_time("rain_totals", "(v) inversion", (time.time() - t1) / 60)
+    z = np.load(P.RT_CACHE)
+    ret = {v: z[f"v{i}"] for i, v in enumerate(VARIANTS)}
+    ret[VARIANT_V] = rv
+    old_common = st["scored"] & np.logical_and.reduce([np.isfinite(ret[v]) for v in VARIANTS])
+    new_common = old_common & np.isfinite(rv)
+    log(f"   bins scored by (i)-(iv): {int(old_common.sum())}; also by (v): {int(new_common.sum())}")
+    t = table(st, ret, mult, VARIANTS + [VARIANT_V], P.RT_TABLE_V)
+    old = pd.read_csv(P.RT_TABLE)
+    new = t[t.variant != VARIANT_V].reset_index(drop=True)
+    num = ["link_events", "links", "events", "retrieved (mm)", "reference (mm)", "ratio - 1", "90 % lo", "90 % hi"]
+    same = old[["reference", "variant", "band", "length class"]].equals(new[["reference", "variant", "band", "length class"]].astype(object)) and all(
+        np.allclose(old[c].to_numpy(float), new[c].to_numpy(float), rtol=0, atol=1e-9, equal_nan=True) for c in num)
+    log(f"   code check: rows (i)-(iv) equal the committed rain_totals.csv: {'pass' if same else 'FAIL'}")
+    if not same:
+        log("=== CODE CHECK FAILED: STOP ===")
+        sys.exit(3)
+    v = t[t.variant.isin([VARIANTS[0], VARIANTS[1], VARIANT_V])]
+    print(v.round(3).to_string())
+    log(f"=== Step 2 addition ended ({(time.time() - t0) / 60:.1f} min) ===")
+
+
 def main():
+    if "--add-v" in sys.argv:
+        return add_v()
     t0 = time.time()
     log("=== split check, Step 2: rain totals by link length ===")
     st = C.setting()

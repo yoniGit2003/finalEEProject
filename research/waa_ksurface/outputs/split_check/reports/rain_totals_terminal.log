@@ -77,3 +77,16 @@
 63  City gauge (total >= 1 mm)                            (iv) no WAA, ITU path  38 GHz  all lengths          471     23      14       39338.346        6176.700      5.369    4.892    6.101
 14:24:22 === Step 2 ended (15.7 min) ===
 === exit 0 at Mon 12/14/2026 14:24:23.19 === 
+=== launcher started Mon 12/14/2026 18:50:46.45 (args rain_totals --add-v) === 
+18:51:00 === split check, Step 2 addition: variant (v), path gamma_band x ITU ===
+18:51:25    forward check (i) frozen equation: 4.44e-16 dB -> pass
+18:51:31    forward check (ii) frozen WAA, ITU path: 1.42e-14 dB -> pass
+18:51:35    forward check (iii) F held above 3.2 mm/h, frozen k, ITU path: 7.11e-15 dB -> pass
+18:51:36    forward check (iv) no WAA, ITU path: 7.11e-15 dB -> pass
+18:51:41    forward check (v) frozen WAA, gamma x ITU path: 2.13e-14 dB -> pass
+18:55:02    (v) frozen WAA, gamma x ITU path: retrieved; 26 minutes clipped at 200 mm/h (3.3 min)
+18:55:03    bins scored by (i)-(iv): 1354791; also by (v): 1354791
+18:55:03    bins scored by every variant: 1354791 of 1354791 scored
+18:55:03    code check: rows (i)-(iv) equal the committed rain_totals.csv: FAIL
+18:55:03 === CODE CHECK FAILED: STOP ===
+=== exit 3 at Mon 12/14/2026 18:55:04.58 === 
