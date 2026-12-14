@@ -3829,3 +3829,12 @@ every number of the 64 (i)-(iv) rows is identical (largest difference 0); the fa
 object returns False on the dtype alone. Not fixed (awaiting the user). `rain_totals_v.csv` was written by the table code
 before the check ran; `split_check.md` is not changed (report.py's new section is written but not run); no reading is
 recorded.
+
+### Fix of the variant (v) code check (approved by the user; logged 2026-12-14, before the rerun)
+
+In `rain_totals.add_v`, the label columns (reference, variant, band, length class) are compared as plain text
+(`astype(str)`, element by element); the numbers keep the test |difference| <= 1e-9 (NaN equal to NaN). Nothing else
+changes. Rerun: the table step only, from the saved retrievals (`rain_totals_retrievals.npz` for (i)-(iv),
+`rain_totals_retrievals_v.npz` for (v); no forward check or inversion is rerun, the 18:50 forward check stands), via
+`rain_totals --add-v --table`. Then report.py appends the section to `split_check.md` with the reading exactly as written
+in the (v) entry; commit; STOP.
