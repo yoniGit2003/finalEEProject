@@ -3793,3 +3793,28 @@ did not go as written. Then commit, print the summary, STOP.
 top). For comparison only (an existing table, no new run): `s3_recovery_extension.csv` (truth c, the A7 procedure) shows
 the same values, 0.862 / 0.739 and 0.869 / 0.745. Not run: code checks (a), (b), the real fits, items 2-4, the product.
 `fit.py` and `compare.py` are written but have never been run. No diagnostic run; none logged.
+
+### Pinned path (v2) dropped; split check Step 2 variant (v) (logged 2026-12-14, before anything is run)
+
+**v2 dropped (the user's decision, option 3).** The pinned-path fake gate failed at 10 mm/h (fitted / true F
+0.739-0.745 against the 0.75 limit, path pinned at the truth). The same flattening is in `s3_recovery_extension.csv`
+without a pinned path (0.739 / 0.745 at 10 mm/h), so it is a property of the extension fit, not of pinning. The gate is
+not amended. `pinned_path/fit.py` and `pinned_path/compare.py` stay unrun; no v2 product
+(`a8_equation_v2_pinned_path.json`) is written.
+
+**Addition to the split check Step 2 (inversion only, TRAIN).** Variant **(v)** = the frozen WAA (k_wet, k_dry form, F
+with its frozen extension, as variant (ii)) with the path gamma_band · L · a · R^b (ITU-R P.838 at the sub-link's own
+frequency and polarization), gamma = 0.833 (28 GHz) and 0.901 (38 GHz) (the Step 1b gamma_data point values, three
+decimals). Same code as Step 2 (`rain_totals.py`: the rain_cmp bisection, R_hi 200 mm/h, lag 0, W = 0 at the start of
+every window), same bins, same draws (seed 4800), same table: both references (radar / g_e; City gauge, total ≥ 1 mm),
+per band and length class, with n and the 90 % event-bootstrap interval, next to variants (i) and (ii).
+**Forward code check first:** (v)'s one-minute step run forward with radar / g_e gives the official kernel's 5 min output
+(ksurf with the path term fixed at gamma · a · R^b) to 1e-9 dB; else STOP. Variants (i)-(iv) are read from the Step 2
+cache (not re-inverted); **code check:** their rows recomputed by the extended table code equal the committed
+`rain_totals.csv` exactly; else STOP. The (v) rows are written to a new table (`rain_totals_v.csv`), the committed
+`rain_totals.csv` is not changed.
+
+**Reading (written now).** "The storm-total path closes the long-link rain bias" if the 28 GHz ≥ 3 km 90 % interval of
+(v) against the radar total includes 0; otherwise "the storm-total path does not close the long-link rain bias". The
+38 GHz ≥ 3 km row (4 links) and the gauge rows are information only.
+The table is appended to `split_check.md` as a new section; commit, print the summary, STOP.
